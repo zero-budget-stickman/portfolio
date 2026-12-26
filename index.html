@@ -438,6 +438,18 @@ let METHODS = [
   { term:"Whole-cell patch clamp", def:"A glass pipette seals onto a single cell and breaks through the membrane, so the experimenter controls the cell's voltage and records the current crossing it. The standard way to show which ion channels are open and when." }
 ];
 
+/* Extra topics offered in the Topic menu. A topic only shows on the site once a paper uses it. */
+const MORE_TOPICS = {"Behaviour and evolution": ["Animal behaviour", "Yawning and arousal", "Sleep and activity timing", "Circadian rhythms", "Social behaviour", "Sex differences", "Evolution and adaptation", "Ecology and niche partitioning", "Fish neuroscience", "Comparative physiology"], "Genes and cells": ["Comparative genomics", "Gene expression", "Cell types", "Development", "Molecular neuroscience", "Cell biology", "Genetics"], "Brain and nervous system": ["Neuroanatomy", "Brain evolution", "Hypothalamus", "Neural circuits", "Synaptic transmission", "Motor control", "Sensory systems", "Learning and memory", "Brain imaging", "Neurodevelopment", "Brain injury and concussion", "Mental health", "Neurodegeneration"], "Body and health": ["Respiratory physiology", "Sleep apnoea", "Cardiovascular physiology", "Endocrinology", "Metabolism and energetics", "Hypoxia", "Epidemiology", "Clinical research"]};
+const PLAIN_GLYPH = "M2 13 H74";
+const topicId = name => 't-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function addTopic(name, group){
+  const have = TOPICS.find(t => t.name.toLowerCase() === name.toLowerCase());
+  if (have) return have.id;
+  const t = { id:topicId(name), name:name, blurb:"", glyph:PLAIN_GLYPH, group:group };
+  TOPICS.push(t); return t.id;
+}
+Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)));
+
 /* ============= pages build themselves from here down ============= */
 (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -559,12 +571,17 @@ let METHODS = [
     return '<label for="' + id + '">' + label + '</label><textarea id="' + id + '" rows="' + (rows || 4) + '">' + esc(val) + '</textarea>';
   }
   function paperForm(v){
-    const opts = TOPICS.map(t => '<option value="' + t.id + '"' + (t.id === v.topic ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
+    const groups = {};
+    TOPICS.forEach(t => (groups[t.group || 'Main'] = groups[t.group || 'Main'] || []).push(t));
+    const opts = Object.keys(groups).map(g => '<optgroup label="' + esc(g) + '">' +
+      groups[g].map(t => '<option value="' + t.id + '"' + (t.id === v.topic ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') +
+      '</optgroup>').join('') + '<option value="__new">New topic (type your own)</option>';
     return '<form class="paper edit" data-form="paper">' +
       inp('f-title', 'Title', v.title) +
       inp('f-authors', 'Authors', v.authors) +
       inp('f-venue', 'Journal and year', v.venue) +
       '<label for="f-topic">Topic</label><select id="f-topic">' + opts + '</select>' +
+      '<div id="f-newwrap" hidden>' + inp('f-new', 'New topic name', '') + '</div>' +
       inp('f-url', 'Link to the paper (https://…)', v.url, 'url') +
       inp('f-date', 'Date read (leave empty if not read yet)', v.dateRead, 'date') +
       area('f-summary', 'Final summary', v.summary, 5) +
@@ -580,13 +597,23 @@ let METHODS = [
       dateRead:g('f-date'), summary:g('f-summary'), thoughts:g('f-thoughts'), next:g('f-next'), scan:g('f-scan') };
   }
 
+  function shownTopics(){
+    const used = TOPICS.filter(t => PAPERS.some(p => p.topic === t.id));
+    return used.length ? used : TOPICS.filter(t => !t.group);
+  }
+  function renderChips(){
+    $('filters').innerHTML = '<button type="button" data-t="">All topics</button>' +
+      shownTopics().map(t => '<button type="button" data-t="' + t.id + '">' + esc(t.name) + '</button>').join('');
+  }
+
   function renderPapers(){
+    renderChips();
     const adder = editing
       ? (form && form.kind === 'paper' && !form.id ? paperForm(form.vals)
           : '<p><button type="button" class="add" data-act="add-paper">Add a paper</button></p>')
       : '';
     $('topics').innerHTML = adder +
-      TOPICS.filter(t => !filter || t.id === filter).map(function(t){
+      shownTopics().filter(t => !filter || t.id === filter).map(function(t){
         const ps = PAPERS.filter(p => p.topic === t.id);
         return '<div class="topic">' +
           '<div class="topic-head">' +
@@ -675,7 +702,7 @@ let METHODS = [
 
   /* ---------- start page, log, tallies ---------- */
   function renderRest(){
-    $('home-topics').innerHTML = TOPICS.map(function(t){
+    $('home-topics').innerHTML = shownTopics().map(function(t){
       const here = PAPERS.filter(p => p.topic === t.id);
       const read = here.filter(p => p.dateRead).length;
       const count = read ? read + ' read' : (here.length ? here.length + ' lined up' : 'nothing yet');
@@ -752,6 +779,7 @@ let METHODS = [
     return write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
   }
   document.addEventListener('change', function(e){
+    if (e.target.id === 'f-topic') { $('f-newwrap').hidden = e.target.value !== '__new'; return; }
     const el = e.target; if (!db || !owner || !el.dataset) return;
     if (el.classList.contains('note')) {
       const sec = secOf(el.dataset.id, curSec(el.dataset.id));
@@ -834,6 +862,13 @@ let METHODS = [
     if (f.dataset.form === 'paper') {
       const v = readPaperForm();
       if (!v.title) { say('A paper needs a title.'); return; }
+      let newTopics = null;
+      if (v.topic === '__new') {
+        const name = $('f-new').value.trim();
+        if (!name) { say('Type a name for the new topic.'); return; }
+        v.topic = addTopic(name, 'My topics');
+        newTopics = TOPICS.filter(t => t.group === 'My topics').map(t => t.name);
+      }
       const id = form.id || ('p' + Date.now().toString(36));
       const old = PAPERS.find(x => x.id === id);
       const row = { id:id, order: old ? old.order : Date.now(), topic:v.topic, title:v.title, authors:v.authors, venue:v.venue,
@@ -842,7 +877,7 @@ let METHODS = [
       if (old && old.secNames) row.secNames = old.secNames.slice();
       if (old && old.notes) row.notes = old.notes;
       if (old) PAPERS[PAPERS.indexOf(old)] = row; else PAPERS.push(row);
-      write(() => db.doc('papers/' + id).set(row));
+      write(() => Promise.all([db.doc('papers/' + id).set(row), newTopics && db.doc('site/topics').set({ list:newTopics })]));
     } else {
       const term = $('g-term').value.trim(), def = $('g-def').value.trim();
       if (!term) { say('A method needs a name.'); return; }
@@ -857,8 +892,6 @@ let METHODS = [
 
   /* ---------- filter chips and start-page topic links ---------- */
   const fh = $('filters');
-  fh.innerHTML = '<button type="button" data-t="">All topics</button>' +
-    TOPICS.map(t => '<button type="button" data-t="' + t.id + '">' + esc(t.name) + '</button>').join('');
   fh.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.t || ''; renderPapers(); } });
   $('home-topics').addEventListener('click', e => { const a = e.target.closest('a[data-topic]'); if (a) { filter = a.dataset.topic; renderPapers(); } });
 
@@ -884,6 +917,8 @@ let METHODS = [
     db = d;
     try {
       const got = await Promise.all([d.collection('papers').get(), d.collection('methods').get(), d.doc('site/text').get()]);
+      const mine = await d.doc('site/topics').get();
+      if (mine.exists) (mine.data().list || []).forEach(n => addTopic(n, 'My topics'));
       const st = got[2];
       if (st.exists) {
         const byOrder = (a, b) => (a.order || 0) - (b.order || 0);
