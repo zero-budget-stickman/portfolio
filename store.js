@@ -15,7 +15,14 @@
     const r = await fetch(url(f), { headers:head(), cache:'no-store' });
     if (!r.ok) throw Object.assign(new Error('GitHub said ' + r.status + ' for ' + f.repo), { status:r.status });
     const j = await r.json();
-    return { sha:j.sha, data:JSON.parse(dec(j.content)) };
+    let body;
+    if (j.content) body = dec(j.content);
+    else {                                   // GitHub leaves the content out above 1 MB
+      const big = await fetch(url(f), { headers:Object.assign(head(), { Accept:'application/vnd.github.raw+json' }), cache:'no-store' });
+      if (!big.ok) throw new Error('GitHub said ' + big.status + ' for ' + f.repo);
+      body = await big.text();
+    }
+    return { sha:j.sha, data:JSON.parse(body) };
   }
 
   let badge, pending = 0;
@@ -59,12 +66,34 @@
     });
   }
 
+  /* pictures are separate files in the private repository */
+  const imgFile = n => ({ repo:DRAFTS.repo, path:'img/' + n });
+  async function putImage(name, b64){
+    pending++; status('Uploading image…');
+    try {
+      for (let tries = 0; ; tries++) {
+        const r = await fetch(url(imgFile(name)), { method:'PUT', headers:head(), body:JSON.stringify({ message:'Add a picture', content:b64 }) });
+        if (r.ok) break;
+        if (r.status !== 409 || tries > 3) throw new Error('GitHub said ' + r.status);
+        await new Promise(ok => setTimeout(ok, 1000));
+      }
+      status('');
+    } catch (e) { status('Image not saved: ' + e.message); throw e; }
+    finally { pending--; }
+  }
+  async function getImage(name){
+    const r = await fetch(url(imgFile(name)), { headers:Object.assign(head(), { Accept:'application/vnd.github.raw+json' }) });
+    if (!r.ok) throw new Error('GitHub said ' + r.status);
+    return URL.createObjectURL(await r.blob());
+  }
+
   function makeStore(pub, drafts){
     const save = { site:queue(SITE), drafts:queue(DRAFTS) };
     const bag = name => name === 'texts' ? drafts : pub;
     const q = name => name === 'texts' ? save.drafts : save.site;
     const snap = v => ({ exists:v !== undefined, data:() => JSON.parse(JSON.stringify(v)) });
     return {
+      putImage, getImage,
       collection: name => ({ get: async () => {
         if (name === 'texts' && !drafts) throw new Error('private');
         return { docs:Object.values(bag(name)[name] || {}).map(snap) };

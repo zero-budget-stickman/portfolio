@@ -162,6 +162,14 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px}
+.newsec{display:inline-flex;gap:6px;flex-wrap:wrap}
+.newsec input{font:500 13px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:6px 10px}
+.chips.parts{align-items:center;margin-top:8px}
+.mine .chips.parts .mine-hint{margin:0;flex:0 0 auto}
+.mine label.addimg{display:inline-block;width:auto;cursor:pointer;margin:0}
+.fig{margin:0 0 16px}
+.fig img{max-width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff}
+.fig .cap{width:100%;font:400 15px Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:6px 10px;margin:6px 0}
 .filters button{font:500 13px Archivo,sans-serif;color:var(--soft);background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;cursor:pointer}
 .filters button:hover{color:var(--ink)}
 .filters button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
@@ -468,13 +476,15 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   let TEXTS = {};             // paper id -> { sections:{ name:{ text, marks:[{a,b,n}] } } }  (owner only)
   let activeSec = {};         // paper id -> section being worked on
   let pasting = null;         // paper id whose current section is being pasted over
+  let adding = null;          // paper id that is getting a new section
   let siteText = {};          // data-k -> text
   let confirmDel = null;      // id waiting for a second click
   let queue = Promise.resolve();
 
   function say(msg){ const el = $('savemsg'); if (el) el.textContent = msg || ''; }
   function write(fn){
-    queue = queue.then(fn).then(() => say('Saved.'), () => say('Could not save. Only the owner can change this page.'));
+    // the store keeps changes in order, so hand each one over at once; then the unsaved-changes warning covers it
+    queue = fn().then(() => say('Saved.'), () => say('Could not save. Only the owner can change this page.'));
     return queue;
   }
 
@@ -493,6 +503,46 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const t = TEXTS[id] || (TEXTS[id] = { sections:{} });
     return t.sections[name] || (t.sections[name] = { text:'', marks:[] });
   }
+  const PART = ' › ';
+  const parentOf = n => n.split(PART)[0];
+  const shortName = n => n.split(PART).slice(1).join(PART);
+  let addingPart = false;     // the box that is open adds a part, not a section
+  const IMG = {};             // file name -> address the browser can show
+  function imgsHTML(id, sec){
+    return (sec.imgs || []).map(function(g, i){
+      return '<figure class="fig"><img data-img="' + esc(g.f) + '" alt="' + esc(g.cap || 'Figure') + '"' + (IMG[g.f] ? ' src="' + IMG[g.f] + '"' : '') + '>' +
+        '<input class="cap" aria-label="Caption" placeholder="Caption or your note on this figure" value="' + esc(g.cap || '') + '" data-id="' + id + '" data-i="' + i + '">' +
+        '<button type="button" data-act="del-img" data-id="' + id + '" data-i="' + i + '">Remove image</button></figure>';
+    }).join('');
+  }
+  function fillImages(){
+    document.querySelectorAll('img[data-img]:not([src])').forEach(function(el){
+      const f = el.dataset.img;
+      db.getImage(f).then(u => { IMG[f] = u; document.querySelectorAll('img[data-img="' + f + '"]').forEach(x => x.src = u); },
+        () => { el.alt = 'This image could not be loaded. Refresh to try again.'; });
+    });
+  }
+  // shrink to a sensible size before uploading
+  function toJpeg(file){
+    return createImageBitmap(file).then(function(bm){
+      const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.88);
+    });
+  }
+  function addImage(id, name, file){
+    if (!db || !owner || !file) return;
+    toJpeg(file).then(function(data){
+      const f = id + '-' + Date.now().toString(36) + '.jpg';
+      return db.putImage(f, data.split(',')[1]).then(function(){
+        IMG[f] = data;
+        const sec = secOf(id, name); sec.imgs = (sec.imgs || []).concat({ f:f, cap:'' });
+        saveText(id); renderPapers();
+      });
+    }).catch(() => say('That image could not be added.'));
+  }
+
   function marksHTML(sec){
     const text = sec.text || ''; let out = '', at = 0;
     sec.marks.forEach(function(m, i){
@@ -507,10 +557,24 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   // the owner's working copy: paper text by section, highlights with notes, a summary per section
   function mineHTML(p){
     const id = esc(p.id), name = curSec(p.id), sec = secOf(p.id, name);
-    const chips = namesOf(p.id).map(function(s){
-      const has = secOf(p.id, s).text ? ' has' : '';
-      return '<button type="button" class="chip' + has + '" data-act="sec" data-id="' + id + '" data-sec="' + esc(s) + '" aria-pressed="' + (s === name) + '">' + esc(s) + '</button>';
-    }).join('');
+    const parent = parentOf(name);
+    const chip = function(s, label, on){
+      const has = secOf(p.id, s).text || (secOf(p.id, s).imgs || []).length ? ' has' : '';
+      return '<button type="button" class="chip' + has + '" data-act="sec" data-id="' + id + '" data-sec="' + esc(s) + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
+    };
+    const chips = namesOf(p.id).filter(s => s.indexOf(PART) < 0).map(s => chip(s, s, s === parent)).join('');
+    const box = (what) => '<span class="newsec"><input id="newsec-' + id + '" aria-label="New ' + what + ' name" placeholder="Name of the ' + what + '" maxlength="60">' +
+      '<button type="button" class="chip" data-act="save-sec" data-id="' + id + '">Add</button>' +
+      '<button type="button" class="chip" data-act="cancel-sec">Cancel</button></span>';
+    const parts = namesOf(p.id).filter(s => s.indexOf(parent + PART) === 0);
+    const partRow = '<div class="chips parts"><span class="mine-hint">Parts of ' + esc(parent) + '</span>' +
+      (parts.length ? chip(parent, 'Main', name === parent) + parts.map(s => chip(s, shortName(s), s === name)).join('') : '') +
+      (adding === p.id && addingPart ? box('part') : '<button type="button" class="chip" data-act="add-part" data-id="' + id + '">+ Add a part</button>') + '</div>';
+    const adder = adding === p.id && !addingPart ? box('section')
+      : '<button type="button" class="chip" data-act="add-sec" data-id="' + id + '">+ Add section</button>';
+    const remover = SECTIONS.indexOf(name) < 0
+      ? '<div class="formrow"><button type="button" data-act="del-sec" data-id="' + id + '">' +
+        (confirmDel === p.id + ':sec' ? 'Remove it and its text for good?' : 'Remove ' + esc(parentOf(name) === name ? 'the ' + name + ' section' : 'the ' + shortName(name) + ' part')) + '</button></div>' : '';
     let body;
     if (pasting === p.id || !sec.text) {
       body = '<label for="paste-' + id + '">Paste the ' + esc(name) + ' section here. Only you can see it.</label>' +
@@ -529,9 +593,10 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         '<div class="rail">' + bubbles + '</div><svg class="links" aria-hidden="true"></svg></div>';
     }
     return '<div class="mine"><p class="mine-head">My working copy <span>the full text is private to you; your highlights and notes show on the site</span></p>' +
-      '<div class="chips">' + chips + '</div>' + body +
+      '<div class="chips">' + chips + adder + '</div>' + partRow + imgsHTML(id, sec) +
+      '<p><label class="chip addimg">+ Add image<input type="file" accept="image/*" class="imgfile" data-id="' + id + '" hidden></label> <span class="mine-hint">Or copy a screenshot and paste it here. Images are private to you.</span></p>' + body +
       '<label for="sum-' + id + '">Summary of the ' + esc(name) + ' section. This one shows on the site.</label>' +
-      '<textarea class="secsum" id="sum-' + id + '" rows="3" data-id="' + id + '" data-sec="' + esc(name) + '">' + esc((p.sec || {})[name] || '') + '</textarea>' +
+      '<textarea class="secsum" id="sum-' + id + '" rows="3" data-id="' + id + '" data-sec="' + esc(name) + '">' + esc((p.sec || {})[name] || '') + '</textarea>' + remover +
       '</div>';
   }
   function secPublic(p){
@@ -608,6 +673,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
 
   function renderPapers(){
     renderChips();
+    if (db && owner) queueMicrotask(fillImages);
     const adder = editing
       ? (form && form.kind === 'paper' && !form.id ? paperForm(form.vals)
           : '<p><button type="button" class="add" data-act="add-paper">Add a paper</button></p>')
@@ -759,8 +825,9 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   /* ---------- buttons ---------- */
   function saveText(id){
     const t = TEXTS[id] || { sections:{} };
-    const sections = namesOf(id).filter(s => t.sections[s] && t.sections[s].text).map(s => ({
-      name: s, text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })) }));
+    const sections = namesOf(id).filter(s => t.sections[s] && (t.sections[s].text || (t.sections[s].imgs || []).length)).map(s => ({
+      name: s, text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
+      imgs: (t.sections[s].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
     // what visitors see: each highlighted passage with its note, never the whole text
     const p = PAPERS.find(x => x.id === id);
     if (p) {
@@ -781,7 +848,11 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   document.addEventListener('change', function(e){
     if (e.target.id === 'f-topic') { $('f-newwrap').hidden = e.target.value !== '__new'; return; }
     const el = e.target; if (!db || !owner || !el.dataset) return;
-    if (el.classList.contains('note')) {
+    if (el.classList.contains('imgfile')) { addImage(el.dataset.id, curSec(el.dataset.id), el.files[0]); el.value = ''; return; }
+    if (el.classList.contains('cap')) {
+      const sec = secOf(el.dataset.id, curSec(el.dataset.id)); const g = (sec.imgs || [])[Number(el.dataset.i)]; if (!g) return;
+      g.cap = el.value.trim(); saveText(el.dataset.id);
+    } else if (el.classList.contains('note')) {
       const sec = secOf(el.dataset.id, curSec(el.dataset.id));
       const m = sec.marks[Number(el.dataset.i)]; if (!m) return;
       m.n = el.value.trim(); saveText(el.dataset.id);
@@ -803,7 +874,41 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const b = e.target.closest && e.target.closest('button[data-act]');
     if (!b) return;
     const act = b.dataset.act, id = b.dataset.id;
-    if (act !== 'del-paper' && act !== 'del-method') confirmDel = null;
+    if (act !== 'del-paper' && act !== 'del-method' && act !== 'del-sec') confirmDel = null;
+
+    if (act === 'add-part') { adding = id; addingPart = true; renderPapers(); const f = $('newsec-' + id); if (f) f.focus(); return; }
+    if (act === 'del-img') {
+      const sec = secOf(id, curSec(id)); sec.imgs.splice(Number(b.dataset.i), 1); saveText(id); renderPapers(); return;
+    }
+    if (act === 'add-sec') { addingPart = false; adding = id; renderPapers(); const f = $('newsec-' + id); if (f) f.focus(); return; }
+    if (act === 'cancel-sec') { adding = null; renderPapers(); return; }
+    if (act === 'save-sec') {
+      const p = PAPERS.find(x => x.id === id); if (!p) return;
+      let name = (($('newsec-' + id) || {}).value || '').trim();
+      if (!name) { say('Type a name first.'); return; }
+      name = name.split('›').join('-');
+      const under = addingPart ? parentOf(curSec(id)) : '';
+      if (under) name = under + PART + name;
+      const have = namesOf(id).find(n => n.toLowerCase() === name.toLowerCase());
+      if (have) name = have;
+      else {
+        const list = namesOf(id).slice();
+        let at = list.length;
+        if (under) list.forEach((n, i) => { if (parentOf(n) === under) at = i + 1; });
+        list.splice(at, 0, name); p.secNames = list; const row = Object.assign({}, p); write(() => db.doc('papers/' + id).set(row)); }
+      activeSec[id] = name; adding = null; pasting = null; renderPapers(); return;
+    }
+    if (act === 'del-sec') {
+      const p = PAPERS.find(x => x.id === id); if (!p) return;
+      const name = curSec(id); if (SECTIONS.indexOf(name) >= 0) return;
+      if (confirmDel !== id + ':sec') { confirmDel = id + ':sec'; renderPapers(); return; }
+      confirmDel = null;
+      const gone = namesOf(id).filter(n => n === name || n.indexOf(name + PART) === 0);
+      p.secNames = namesOf(id).filter(n => gone.indexOf(n) < 0);
+      p.sec = Object.assign({}, p.sec || {});
+      gone.forEach(n => { delete p.sec[n]; if (TEXTS[id]) delete TEXTS[id].sections[n]; });
+      activeSec[id] = null; pasting = null; saveText(id); renderPapers(); return;
+    }
 
     if (act === 'sec') { activeSec[id] = b.dataset.sec; pasting = null; renderPapers(); return; }
     if (act === 'replace-text') { pasting = id; renderPapers(); return; }
@@ -852,6 +957,22 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     }
     if (act === 'cancel') { form = null; renderAll(); return; }
     if (act === 'toggle-edit') { editing = !editing; form = null; pasting = null; setEditable(); renderAll(); say(''); return; }
+  });
+
+  document.addEventListener('paste', function(e){
+    const mine = e.target.closest && e.target.closest('.mine');
+    const file = e.clipboardData && [...e.clipboardData.files].find(f => f.type.indexOf('image/') === 0);
+    const any = mine || document.querySelector('.mine');
+    const only = mine || document.querySelectorAll('.mine').length === 1;
+    if (!file || !only || !editing) return;
+    const input = any.querySelector('.imgfile'); e.preventDefault();
+    addImage(input.dataset.id, curSec(input.dataset.id), file);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.id && e.target.id.indexOf('newsec-') === 0) {
+      e.preventDefault(); e.target.parentNode.querySelector('[data-act="save-sec"]').click();
+    }
   });
 
   document.addEventListener('submit', function(e){
@@ -933,7 +1054,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         const t = x.data(); if (!t || !t.id) return;
         const sections = {};
         (t.sections || []).forEach(function(s){
-          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })) };
+          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) };
         });
         TEXTS[t.id] = { sections: sections };
       });
