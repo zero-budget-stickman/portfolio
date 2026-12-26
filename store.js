@@ -109,6 +109,15 @@
     } catch (e) { status('Image not shared: ' + e.message); throw e; }
     finally { pending--; }
   }
+  // which of these pictures have not reached the public repository
+  async function missingImages(names){
+    if (!names.length) return [];
+    const r = await fetch(url({ repo:SITE.repo, path:'pubimg' }), { headers:head(), cache:'no-store' });
+    if (r.status === 404) return names.slice();
+    if (!r.ok) throw new Error('GitHub said ' + r.status);
+    const have = (await r.json()).map(x => x.name);
+    return names.filter(n => have.indexOf(n) < 0);
+  }
   async function unpublishImage(name){
     const r = await fetch(url(pubFile(name)), { headers:head(), cache:'no-store' });
     if (!r.ok) return;
@@ -122,7 +131,7 @@
     const q = name => name === 'texts' ? save.drafts : save.site;
     const snap = v => ({ exists:v !== undefined, data:() => JSON.parse(JSON.stringify(v)) });
     return {
-      putImage, getImage, publishImage, unpublishImage,
+      putImage, getImage, publishImage, unpublishImage, missingImages,
       collection: name => ({ get: async () => {
         if (name === 'texts' && !drafts) throw new Error('private');
         return { docs:Object.values(bag(name)[name] || {}).map(snap) };

@@ -170,6 +170,7 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .fig{margin:0 0 16px}
 .fig img{max-width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff}
 .fig .cap{width:100%;font:400 15px Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:6px 10px;margin:6px 0}
+.viewcopy .chips:not(:has(+ .parts)),.mine .chips.parts{margin-bottom:14px}
 .openview{cursor:pointer}
 .viewcopy{margin:0 0 18px}
 .viewcopy .bubble p{margin:0;font:400 14px/1.4 Newsreader,serif;white-space:pre-wrap}
@@ -383,7 +384,7 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 
 </main>
 
-<script src="store.js"></script>
+<script src="store.js?v=676f97b8"></script>
 <script>
 /* ============================================================
    EDIT HERE. Every page is built from these three lists.
@@ -509,7 +510,13 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const p = PAPERS.find(x => x.id === id);
     return (p && Array.isArray(p.secNames) && p.secNames.length) ? p.secNames : SECTIONS;
   }
-  function curSec(id){ const n = namesOf(id); return n.indexOf(activeSec[id]) >= 0 ? activeSec[id] : n[0]; }
+  const filled = sec => !!(sec.text || sec.title || (sec.imgs || []).length);
+  // a section that only holds parts opens on its first part
+  function curSec(id){
+    const n = namesOf(id), at = n.indexOf(activeSec[id]) >= 0 ? activeSec[id] : n[0];
+    if (at.indexOf(PART) >= 0 || filled(secOf(id, at))) return at;
+    return n.find(x => x.indexOf(at + PART) === 0) || at;
+  }
   function secOf(id, name){
     const t = TEXTS[id] || (TEXTS[id] = { sections:{} });
     return t.sections[name] || (t.sections[name] = { text:'', marks:[] });
@@ -568,6 +575,10 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     return out + esc(text.slice(at));
   }
 
+  // go by what is really in the public repository, so a failed upload is tried again
+  function publishMissing(files){
+    return db.missingImages(files).then(list => list.reduce((c, f) => c.then(() => db.publishImage(f)), Promise.resolve()));
+  }
   // keep the public copy in step with the working copy
   function syncShared(id){
     const p = PAPERS.find(x => x.id === id), had = SHARED[id];
@@ -585,7 +596,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const now = [].concat(...sections.map(s => s.imgs.map(g => g.f)));
     const doc = SHARED[id] = { id:id, sections:sections };
     // pictures go up first, so the public page never points at one that is not there
-    write(() => now.filter(f => old.indexOf(f) < 0).reduce((c, f) => c.then(() => db.publishImage(f)), Promise.resolve())
+    write(() => publishMissing(now)
       .then(() => db.doc('shared/' + id).set(doc))
       .then(() => Promise.all(old.filter(f => now.indexOf(f) < 0).map(f => db.unpublishImage(f)))));
   }
@@ -595,16 +606,20 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const sh = SHARED[p.id], id = esc(p.id), sum = p.sec || {};
     const names = namesOf(p.id).filter(n => sum[n] || sh.sections.some(s => s.name === n));
     if (!names.length) return '';
-    const name = names.indexOf(viewSec[p.id]) >= 0 ? viewSec[p.id] : names[0];
+    const want = viewSec[p.id];
+    const name = names.indexOf(want) >= 0 ? want : (names.find(n => want && n.indexOf(want + PART) === 0) || names[0]);
+    const parent = parentOf(name);
     const sec = sh.sections.find(s => s.name === name) || { text:'', marks:[], imgs:[] };
-    const chips = names.map(n => '<button type="button" class="chip" data-act="view-sec" data-id="' + id + '" data-sec="' + esc(n) + '" aria-pressed="' + (n === name) + '">' + esc(n) + '</button>').join('');
+    const chip = (n, label, on) => '<button type="button" class="chip has" data-act="view-sec" data-id="' + id + '" data-sec="' + esc(n) + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
+    const chips = names.map(parentOf).filter((n, i, a) => a.indexOf(n) === i).map(n => chip(n, n, n === parent)).join('');
+    const parts = names.filter(n => n.indexOf(parent + PART) === 0).map(n => chip(n, shortName(n), n === name)).join('');
     const figs = sec.imgs.map(g => '<figure class="fig"><img src="pubimg/' + encodeURIComponent(g.f) + '" alt="' + esc(g.cap || 'Figure') + '">' +
       (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '') + '</figure>').join('');
     const bubbles = sec.marks.map((m, i) => m.n && m.c !== 4 ? '<div class="bubble c' + (Number(m.c) || 0) + '" data-i="' + i + '"><p>' + esc(m.n) + '</p></div>' : '').join('');
     const link = safeUrl(p.url);
-    const credit = '<p class="credit">Text and figures by ' + esc(p.authors || 'the authors') + (link ? ', <a href="' + esc(link) + '">original here</a>' : '') +
-      (p.licence ? ', licensed ' + esc(p.licence) : '') + '. Highlights, notes and captions are mine.</p>';
-    return '<div class="viewcopy"><div class="chips">' + chips + '</div>' + (sec.title ? '<h5 class="subtitle">' + esc(sec.title) + '</h5>' : '') + figs +
+    const credit = '<p class="credit">Paper text, figures and figure captions by ' + esc(p.authors || 'the authors') + (link ? ', <a href="' + esc(link) + '">original here</a>' : '') +
+      (p.licence ? ', licensed ' + (/^cc[ -]?by[ -]?4(\.0)?$/i.test(p.licence.trim()) ? '<a href="https://creativecommons.org/licenses/by/4.0/">' + esc(p.licence) + '</a>' : esc(p.licence)) : '') + '. Highlights, notes and summaries are mine.</p>';
+    return '<div class="viewcopy"><div class="chips">' + chips + '</div>' + (parts ? '<div class="chips parts">' + parts + '</div>' : '') + (sec.title ? '<h5 class="subtitle">' + esc(sec.title) + '</h5>' : '') + figs +
       (sec.text ? '<div class="mine-cols"><div class="mine-text">' + marksHTML(sec) + '</div><div class="rail">' + bubbles + '</div><svg class="links" aria-hidden="true"></svg></div>' : '') +
       (sum[name] ? '<dl class="field"><dt>My summary of this section</dt><dd>' + esc(sum[name]) + '</dd></dl>' : '') + credit + '</div>';
   }
@@ -620,7 +635,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const id = esc(p.id), name = curSec(p.id), sec = secOf(p.id, name);
     const parent = parentOf(name);
     const chip = function(s, label, on){
-      const has = secOf(p.id, s).text || (secOf(p.id, s).imgs || []).length ? ' has' : '';
+      const has = namesOf(p.id).some(n => (n === s || n.indexOf(s + PART) === 0) && filled(secOf(p.id, n))) ? ' has' : '';
       return '<button type="button" class="chip' + has + '" data-act="sec" data-id="' + id + '" data-sec="' + esc(s) + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
     };
     const chips = namesOf(p.id).filter(s => s.indexOf(PART) < 0).map(s => chip(s, s, s === parent)).join('');
@@ -629,7 +644,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       '<button type="button" class="chip" data-act="cancel-sec">Cancel</button></span>';
     const parts = namesOf(p.id).filter(s => s.indexOf(parent + PART) === 0);
     const partRow = '<div class="chips parts"><span class="mine-hint">Parts of ' + esc(parent) + '</span>' +
-      (parts.length ? chip(parent, 'Main', name === parent) + parts.map(s => chip(s, shortName(s), s === name)).join('') : '') +
+      parts.map(s => chip(s, shortName(s), s === name)).join('') +
       (adding === p.id && addingPart ? box('part') : '<button type="button" class="chip" data-act="add-part" data-id="' + id + '">+ Add a part</button>') + '</div>';
     const adder = adding === p.id && !addingPart ? box('section')
       : '<button type="button" class="chip" data-act="add-sec" data-id="' + id + '">+ Add section</button>';
@@ -1151,6 +1166,10 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       });
       owner = true;
     } catch (e) { owner = false; }
+    if (owner) {
+      const files = [].concat(...Object.keys(SHARED).map(k => [].concat(...SHARED[k].sections.map(x => (x.imgs || []).map(g => g.f)))));
+      if (files.length) publishMissing(files).catch(() => {});
+    }
         if (owner && wantEdit) editing = true;
     if (!form) { applyText(); setEditable(); renderAll(); }
   }
