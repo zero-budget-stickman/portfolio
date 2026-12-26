@@ -14,7 +14,15 @@
    "next": "",
    "scan": "",
    "sec": {},
-   "notes": {}
+   "notes": {},
+   "secNames": [
+    "Abstract",
+    "Introduction",
+    "Methods",
+    "Results",
+    "Discussion",
+    "nd"
+   ]
   }
  },
  "methods": {},
