@@ -1,21 +1,5 @@
 {
- "papers": {
-  "p1": {
-   "authors": "Montandon G, Horner RL",
-   "dateRead": "",
-   "id": "p1",
-   "next": "",
-   "order": 1,
-   "scan": "",
-   "sec": {},
-   "summary": "The hypoglossal motor nucleus drives the tongue muscles that hold the upper airway open, and a muscarinic acetylcholine mechanism there can suppress that activity. Anti-muscarinic drugs are already part of sleep apnoea pharmacotherapy, but where the cholinergic input comes from had not been shown in a living animal. Combining optogenetics with microdialysis, the authors found opposing inhibitory and excitatory modulation shaping tonic versus respiratory output from the nucleus.",
-   "thoughts": "",
-   "title": "Cholinergic premotor modulation of hypoglossal motor activity identified from combined opto-dialysis in vivo",
-   "topic": "breathing",
-   "url": "",
-   "venue": "Journal of Neurophysiology"
-  }
- },
+ "papers": {},
  "methods": {
   "m1": {
    "def": "Optogenetics and microdialysis run at the same site in a living animal: light switches a chosen population of neurons on or off while a drug is delivered locally and the local chemistry is sampled. It lets you ask which cells release a transmitter, not just whether the transmitter matters.",
