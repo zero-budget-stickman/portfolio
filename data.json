@@ -20,6 +20,7 @@
     "Methods",
     "Methods › Tracking of behaviour and yawning in cichlids",
     "Methods › Quantifying yawns",
+    "Methods › Statistics and reproducibility",
     "Results",
     "Discussion"
    ],
@@ -63,6 +64,13 @@
      "name": "Methods › Quantifying yawns",
      "title": "Quantifying yawns",
      "text": "The first two of the six recorded days (48 hours) were analyzed for yawn quantification. A yawn was defined as when the fish opened their mouth, stretched their jaw fully (the widest point of the yawn), then closed their mouth (Fig. 1a). The timestamp of each yawn was recorded as the midpoint of the yawn. For a subset of yawns occurring at each time of day (1 hour of footage per phase, 327 yawns total), the duration was calculated from the start to the end of the yawn. The timing of yawns were compared to the times of the nearest rest bout to determine the time between state changes. Rest was defined as less than 5% movement less than 15 mm/sec in a rolling 60 second window31. Any yawn occurring while the fish was defined as resting was excluded.\n",
+     "marks": [],
+     "imgs": []
+    },
+    {
+     "name": "Methods › Statistics and reproducibility",
+     "title": "Statistics and reproducibility",
+     "text": "",
      "marks": [],
      "imgs": []
     }
