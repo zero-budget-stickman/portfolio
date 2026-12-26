@@ -14,21 +14,6 @@
    "topic": "breathing",
    "url": "",
    "venue": "Journal of Neurophysiology"
-  },
-  "p3": {
-   "authors": "Pamenter ME, Hogg DW, Ormond J, Shin DS, Woodin MA, Buck LT",
-   "dateRead": "",
-   "id": "p3",
-   "next": "",
-   "order": 3,
-   "scan": "",
-   "sec": {},
-   "summary": "Painted turtles survive months without oxygen by shutting down the expensive parts of cellular activity rather than failing. This paper shows that inhibitory GABA-A and GABA-B signalling actively suppresses electrical activity in anoxic turtle cortex, and that blocking it breaks tolerance — so the quiet is produced, not simply a consequence of running out of fuel.",
-   "thoughts": "",
-   "title": "Endogenous GABA-A and GABA-B receptor-mediated electrical suppression is critical to neuronal anoxia tolerance",
-   "topic": "anoxia",
-   "url": "",
-   "venue": "PNAS, 2011"
   }
  },
  "methods": {
