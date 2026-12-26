@@ -14,14 +14,14 @@
    "next": "",
    "scan": "",
    "sec": {},
-   "notes": {},
    "secNames": [
     "Abstract",
     "Introduction",
     "Methods",
     "Results",
     "Discussion"
-   ]
+   ],
+   "notes": {}
   }
  },
  "methods": {},
