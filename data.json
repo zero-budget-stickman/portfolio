@@ -1,12 +1,6 @@
 {
  "papers": {},
  "methods": {
-  "m1": {
-   "def": "Optogenetics and microdialysis run at the same site in a living animal: light switches a chosen population of neurons on or off while a drug is delivered locally and the local chemistry is sampled. It lets you ask which cells release a transmitter, not just whether the transmitter matters.",
-   "id": "m1",
-   "order": 1,
-   "term": "Opto-dialysis"
-  },
   "m2": {
    "def": "An electrode recording the electrical activity of the main tongue-protruding muscle. Because that muscle holds the upper airway open, its activity is the readout for most work on obstructive sleep apnoea.",
    "id": "m2",
