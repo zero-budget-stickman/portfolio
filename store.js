@@ -87,13 +87,42 @@
     return URL.createObjectURL(await r.blob());
   }
 
+  /* copy a picture into the public repository (or take it out again) */
+  const pubFile = n => ({ repo:SITE.repo, path:'pubimg/' + n });
+  async function publishImage(name){
+    pending++; status('Sharing image…');
+    try {
+      const src = await fetch(url(imgFile(name)), { headers:head(), cache:'no-store' });
+      if (!src.ok) throw new Error('GitHub said ' + src.status);
+      let b64 = (await src.json()).content;
+      if (!b64) {
+        const blob = await (await fetch(url(imgFile(name)), { headers:Object.assign(head(), { Accept:'application/vnd.github.raw+json' }) })).blob();
+        b64 = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(blob); });
+      }
+      for (let tries = 0; ; tries++) {
+        const r = await fetch(url(pubFile(name)), { method:'PUT', headers:head(), body:JSON.stringify({ message:'Share a picture', content:b64.replace(/\s/g, '') }) });
+        if (r.ok || r.status === 422) break;           // 422: already there
+        if (r.status !== 409 || tries > 3) throw new Error('GitHub said ' + r.status);
+        await new Promise(ok => setTimeout(ok, 1000));
+      }
+      status('');
+    } catch (e) { status('Image not shared: ' + e.message); throw e; }
+    finally { pending--; }
+  }
+  async function unpublishImage(name){
+    const r = await fetch(url(pubFile(name)), { headers:head(), cache:'no-store' });
+    if (!r.ok) return;
+    const sha = (await r.json()).sha;
+    await fetch(url(pubFile(name)), { method:'DELETE', headers:head(), body:JSON.stringify({ message:'Stop sharing a picture', sha }) });
+  }
+
   function makeStore(pub, drafts){
     const save = { site:queue(SITE), drafts:queue(DRAFTS) };
     const bag = name => name === 'texts' ? drafts : pub;
     const q = name => name === 'texts' ? save.drafts : save.site;
     const snap = v => ({ exists:v !== undefined, data:() => JSON.parse(JSON.stringify(v)) });
     return {
-      putImage, getImage,
+      putImage, getImage, publishImage, unpublishImage,
       collection: name => ({ get: async () => {
         if (name === 'texts' && !drafts) throw new Error('private');
         return { docs:Object.values(bag(name)[name] || {}).map(snap) };

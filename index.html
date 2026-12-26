@@ -103,7 +103,7 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 #hlbar[hidden]{display:none}
 #hlbar button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--hl);cursor:pointer;padding:0}
 </style>
-<div id="hlbar" role="toolbar" aria-label="Highlight colour" hidden><button type="button" class="c0" data-act="hl" data-c="0" aria-label="Yellow"></button><button type="button" class="c1" data-act="hl" data-c="1" aria-label="Green"></button><button type="button" class="c2" data-act="hl" data-c="2" aria-label="Blue"></button><button type="button" class="c3" data-act="hl" data-c="3" aria-label="Pink"></button></div>
+<div id="hlbar" role="toolbar" aria-label="Highlight colour" hidden><button type="button" class="c0" data-act="hl" data-c="0" aria-label="Yellow"></button><button type="button" class="c1" data-act="hl" data-c="1" aria-label="Green"></button><button type="button" class="c2" data-act="hl" data-c="2" aria-label="Blue"></button><button type="button" class="c3" data-act="hl" data-c="3" aria-label="Pink"></button><button type="button" class="subbtn" data-act="hl" data-c="4">Subtitle</button></div>
 <div id="editbar" role="status" hidden>Edit mode. Click any outlined text to type over it. <span id="savemsg"></span></div>
 <main class="wrap">
 
@@ -170,6 +170,17 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .fig{margin:0 0 16px}
 .fig img{max-width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff}
 .fig .cap{width:100%;font:400 15px Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:6px 10px;margin:6px 0}
+.openview{cursor:pointer}
+.viewcopy{margin:0 0 18px}
+.viewcopy .bubble p{margin:0;font:400 14px/1.4 Newsreader,serif;white-space:pre-wrap}
+.fig figcaption{font:400 14px Archivo,sans-serif;color:var(--soft);margin-top:6px}
+.credit{font:400 12px Archivo,sans-serif;color:var(--soft);margin:12px 0 0}
+.mine .share label{display:flex;gap:8px;align-items:center;margin:0 0 4px}
+.mine .share .licence{width:100%;font:400 15px Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:6px 10px;margin-bottom:8px}
+.mine-text mark.c4{display:block;background:none;font:600 18px Archivo,sans-serif;color:var(--ink);margin:4px 0}
+#hlbar button.subbtn{width:auto;height:24px;border-radius:12px;background:#fff;color:#121A24;font:600 12px Archivo,sans-serif;padding:0 10px}
+.sectitle{width:100%;font:600 18px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:7px 10px;margin:0 0 12px}
+.subtitle{font:600 18px Archivo,sans-serif;margin:0 0 10px}
 .filters button{font:500 13px Archivo,sans-serif;color:var(--soft);background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;cursor:pointer}
 .filters button:hover{color:var(--ink)}
 .filters button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
@@ -508,6 +519,9 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   const shortName = n => n.split(PART).slice(1).join(PART);
   let addingPart = false;     // the box that is open adds a part, not a section
   const IMG = {};             // file name -> address the browser can show
+  let SHARED = {};            // paper id -> the copy visitors can open
+  let opened = {};            // paper id -> read-only copy is open
+  let viewSec = {};           // paper id -> section shown in the read-only copy
   function imgsHTML(id, sec){
     return (sec.imgs || []).map(function(g, i){
       return '<figure class="fig"><img data-img="' + esc(g.f) + '" alt="' + esc(g.cap || 'Figure') + '"' + (IMG[g.f] ? ' src="' + IMG[g.f] + '"' : '') + '>' +
@@ -554,6 +568,53 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     return out + esc(text.slice(at));
   }
 
+  // keep the public copy in step with the working copy
+  function syncShared(id){
+    const p = PAPERS.find(x => x.id === id), had = SHARED[id];
+    const old = had ? [].concat(...had.sections.map(s => s.imgs.map(g => g.f))) : [];
+    if (!p || !p.share) {
+      if (!had) return;
+      delete SHARED[id];
+      write(() => db.doc('shared/' + id).delete().then(() => Promise.all(old.map(f => db.unpublishImage(f)))));
+      return;
+    }
+    const t = TEXTS[id] || { sections:{} };
+    const sections = namesOf(id).filter(n => t.sections[n] && (t.sections[n].text || t.sections[n].title || (t.sections[n].imgs || []).length)).map(n => ({
+      name:n, title:t.sections[n].title || '', text:t.sections[n].text, marks:t.sections[n].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
+      imgs:(t.sections[n].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
+    const now = [].concat(...sections.map(s => s.imgs.map(g => g.f)));
+    const doc = SHARED[id] = { id:id, sections:sections };
+    // pictures go up first, so the public page never points at one that is not there
+    write(() => now.filter(f => old.indexOf(f) < 0).reduce((c, f) => c.then(() => db.publishImage(f)), Promise.resolve())
+      .then(() => db.doc('shared/' + id).set(doc))
+      .then(() => Promise.all(old.filter(f => now.indexOf(f) < 0).map(f => db.unpublishImage(f)))));
+  }
+
+  // what a visitor sees after opening the copy: the same layout, nothing editable
+  function viewHTML(p){
+    const sh = SHARED[p.id], id = esc(p.id), sum = p.sec || {};
+    const names = namesOf(p.id).filter(n => sum[n] || sh.sections.some(s => s.name === n));
+    if (!names.length) return '';
+    const name = names.indexOf(viewSec[p.id]) >= 0 ? viewSec[p.id] : names[0];
+    const sec = sh.sections.find(s => s.name === name) || { text:'', marks:[], imgs:[] };
+    const chips = names.map(n => '<button type="button" class="chip" data-act="view-sec" data-id="' + id + '" data-sec="' + esc(n) + '" aria-pressed="' + (n === name) + '">' + esc(n) + '</button>').join('');
+    const figs = sec.imgs.map(g => '<figure class="fig"><img src="pubimg/' + encodeURIComponent(g.f) + '" alt="' + esc(g.cap || 'Figure') + '">' +
+      (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '') + '</figure>').join('');
+    const bubbles = sec.marks.map((m, i) => m.n && m.c !== 4 ? '<div class="bubble c' + (Number(m.c) || 0) + '" data-i="' + i + '"><p>' + esc(m.n) + '</p></div>' : '').join('');
+    const link = safeUrl(p.url);
+    const credit = '<p class="credit">Text and figures by ' + esc(p.authors || 'the authors') + (link ? ', <a href="' + esc(link) + '">original here</a>' : '') +
+      (p.licence ? ', licensed ' + esc(p.licence) : '') + '. Highlights, notes and captions are mine.</p>';
+    return '<div class="viewcopy"><div class="chips">' + chips + '</div>' + (sec.title ? '<h5 class="subtitle">' + esc(sec.title) + '</h5>' : '') + figs +
+      (sec.text ? '<div class="mine-cols"><div class="mine-text">' + marksHTML(sec) + '</div><div class="rail">' + bubbles + '</div><svg class="links" aria-hidden="true"></svg></div>' : '') +
+      (sum[name] ? '<dl class="field"><dt>My summary of this section</dt><dd>' + esc(sum[name]) + '</dd></dl>' : '') + credit + '</div>';
+  }
+  function visitorCopy(p){
+    if (!p.share || !SHARED[p.id]) return secPublic(p);
+    const view = opened[p.id] ? viewHTML(p) : '';
+    return '<p><button type="button" class="chip openview" data-act="open-view" data-id="' + esc(p.id) + '" aria-expanded="' + !!opened[p.id] + '">' +
+      (opened[p.id] ? 'Close my annotated copy' : 'Open my annotated copy') + '</button></p>' + (view || secPublic(p));
+  }
+
   // the owner's working copy: paper text by section, highlights with notes, a summary per section
   function mineHTML(p){
     const id = esc(p.id), name = curSec(p.id), sec = secOf(p.id, name);
@@ -583,18 +644,24 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         (sec.text ? '<button type="button" data-act="cancel-paste">Cancel</button>' : '') + '</div>';
     } else {
       const bubbles = sec.marks.map(function(m, i){
+        if (m.c === 4) return '';
         return '<div class="bubble c' + (m.c || 0) + '" data-i="' + i + '">' +
           '<textarea class="note" rows="2" aria-label="Note on this highlight" placeholder="Your note" data-id="' + id + '" data-i="' + i + '">' + esc(m.n || '') + '</textarea>' +
           '<button type="button" data-act="unmark" data-id="' + id + '" data-i="' + i + '">Remove</button></div>';
       }).join('');
-      body = '<div class="formrow top"><span class="mine-hint">Select text to highlight it and pick a colour. Notes sit beside the text.</span>' +
+      body = '<div class="formrow top"><span class="mine-hint">Select text to highlight it, or press Subtitle to turn it into a heading. Click a heading to undo it.</span>' +
         '<button type="button" data-act="replace-text" data-id="' + id + '">Replace text</button></div>' +
         '<div class="mine-cols"><div class="mine-text" data-id="' + id + '">' + marksHTML(sec) + '</div>' +
         '<div class="rail">' + bubbles + '</div><svg class="links" aria-hidden="true"></svg></div>';
     }
-    return '<div class="mine"><p class="mine-head">My working copy <span>the full text is private to you; your highlights and notes show on the site</span></p>' +
-      '<div class="chips">' + chips + adder + '</div>' + partRow + imgsHTML(id, sec) +
-      '<p><label class="chip addimg">+ Add image<input type="file" accept="image/*" class="imgfile" data-id="' + id + '" hidden></label> <span class="mine-hint">Or copy a screenshot and paste it here. Images are private to you.</span></p>' + body +
+    const share = '<div class="share"><label><input type="checkbox" class="sharebox" data-id="' + id + '"' + (p.share ? ' checked' : '') + '> Let visitors open this copy: text, images, highlights and notes</label>' +
+      '<p class="mine-hint">Only tick this if the paper\'s licence allows reuse, such as CC BY.</p>' +
+      (p.share ? '<label for="lic-' + id + '">Licence shown in the credit line</label><input class="licence" id="lic-' + id + '" data-id="' + id + '" value="' + esc(p.licence || '') + '" placeholder="CC BY 4.0">' : '') + '</div>';
+    return '<div class="mine"><p class="mine-head">My working copy <span>' + (p.share ? 'visitors can open this copy' : 'the full text is private to you; your highlights and notes show on the site') + '</span></p>' + share +
+      '<div class="chips">' + chips + adder + '</div>' + partRow +
+      '<input class="sectitle" aria-label="Subtitle for ' + esc(name) + '" placeholder="Subtitle (optional)" data-id="' + id + '" value="' + esc(sec.title || '') + '">' +
+      imgsHTML(id, sec) +
+      '<p><label class="chip addimg">+ Add image<input type="file" accept="image/*" class="imgfile" data-id="' + id + '" hidden></label> <span class="mine-hint">Or copy a screenshot and paste it here.</span></p>' + body +
       '<label for="sum-' + id + '">Summary of the ' + esc(name) + ' section. This one shows on the site.</label>' +
       '<textarea class="secsum" id="sum-' + id + '" rows="3" data-id="' + id + '" data-sec="' + esc(name) + '">' + esc((p.sec || {})[name] || '') + '</textarea>' + remover +
       '</div>';
@@ -620,7 +687,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     return '<article class="paper">' + tools +
       '<h4>' + esc(p.title) + '</h4>' +
       '<p class="cite">' + cite + link + when + '</p>' +
-      (editing && owner ? mineHTML(p) : secPublic(p)) +
+      (editing && owner ? mineHTML(p) : visitorCopy(p)) +
       field('Final summary', p.summary, 'Summary to write.') +
       field('What I make of it', p.thoughts, 'My own reading of this one, still to write.') +
       field('What I would test next', p.next, 'The experiment I would run, still to write.', 'next') +
@@ -726,6 +793,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     });
   }
   addEventListener('resize', placeBubbles);
+  document.addEventListener('load', e => { if (e.target.tagName === 'IMG') placeBubbles(); }, true);
 
   // the colour picker that appears over a selection in the working copy
   function showPicker(){
@@ -734,7 +802,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     if (!editing || !owner || !sel.rangeCount || sel.isCollapsed) { bar.hidden = true; return; }
     const r = sel.getRangeAt(0);
     const node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentNode;
-    const box = node && node.closest ? node.closest('.mine-text') : null;
+    const box = node && node.closest ? node.closest('.mine-text[data-id]') : null;
     if (!box) { bar.hidden = true; return; }
     bar.querySelectorAll('button').forEach(b => b.dataset.id = box.dataset.id);
     bar.hidden = false;
@@ -825,16 +893,17 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   /* ---------- buttons ---------- */
   function saveText(id){
     const t = TEXTS[id] || { sections:{} };
-    const sections = namesOf(id).filter(s => t.sections[s] && (t.sections[s].text || (t.sections[s].imgs || []).length)).map(s => ({
-      name: s, text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
+    const sections = namesOf(id).filter(s => t.sections[s] && (t.sections[s].text || t.sections[s].title || (t.sections[s].imgs || []).length)).map(s => ({
+      name: s, title: t.sections[s].title || '', text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
       imgs: (t.sections[s].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
     // what visitors see: each highlighted passage with its note, never the whole text
     const p = PAPERS.find(x => x.id === id);
     if (p) {
       const notes = {};
       sections.forEach(function(sc){
-        if (!sc.marks.length) return;
-        notes[sc.name] = sc.marks.map(function(m){
+        const hl = sc.marks.filter(m => m.c !== 4);
+        if (!hl.length) return;
+        notes[sc.name] = hl.map(function(m){
           const q = sc.text.slice(m.a, m.b).replace(/\s+/g, ' ').trim();
           return { q: q.length > 320 ? q.slice(0, 320) + '…' : q, n: m.n || '', c: m.c || 0 };
         });
@@ -843,13 +912,24 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const row = Object.assign({}, p);
       write(() => db.doc('papers/' + id).set(row));
     }
-    return write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
+    write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
+    syncShared(id);
   }
   document.addEventListener('change', function(e){
     if (e.target.id === 'f-topic') { $('f-newwrap').hidden = e.target.value !== '__new'; return; }
     const el = e.target; if (!db || !owner || !el.dataset) return;
+    if (el.classList.contains('sharebox') || el.classList.contains('licence')) {
+      const p = PAPERS.find(x => x.id === el.dataset.id); if (!p) return;
+      if (el.classList.contains('sharebox')) p.share = el.checked; else p.licence = el.value.trim();
+      const row = Object.assign({}, p);
+      write(() => db.doc('papers/' + p.id).set(row));
+      if (el.classList.contains('sharebox')) { syncShared(p.id); renderPapers(); }
+      return;
+    }
     if (el.classList.contains('imgfile')) { addImage(el.dataset.id, curSec(el.dataset.id), el.files[0]); el.value = ''; return; }
-    if (el.classList.contains('cap')) {
+    if (el.classList.contains('sectitle')) {
+      secOf(el.dataset.id, curSec(el.dataset.id)).title = el.value.trim(); saveText(el.dataset.id);
+    } else if (el.classList.contains('cap')) {
       const sec = secOf(el.dataset.id, curSec(el.dataset.id)); const g = (sec.imgs || [])[Number(el.dataset.i)]; if (!g) return;
       g.cap = el.value.trim(); saveText(el.dataset.id);
     } else if (el.classList.contains('note')) {
@@ -867,6 +947,10 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   document.addEventListener('click', function(e){
     const mark = e.target.closest && e.target.closest('.mine-text mark');
     if (mark && owner) {
+      if (mark.classList.contains('c4') && getSelection().isCollapsed) {
+        const id = mark.closest('.mine-text').dataset.id;
+        secOf(id, curSec(id)).marks.splice(Number(mark.dataset.i), 1); saveText(id); renderPapers(); return;
+      }
       const n = mark.closest('.mine').querySelector('.note[data-i="' + mark.dataset.i + '"]');
       if (n) n.focus();
       return;
@@ -876,6 +960,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const act = b.dataset.act, id = b.dataset.id;
     if (act !== 'del-paper' && act !== 'del-method' && act !== 'del-sec') confirmDel = null;
 
+    if (act === 'open-view') { opened[id] = !opened[id]; renderPapers(); return; }
+    if (act === 'view-sec') { viewSec[id] = b.dataset.sec; renderPapers(); return; }
     if (act === 'add-part') { adding = id; addingPart = true; renderPapers(); const f = $('newsec-' + id); if (f) f.focus(); return; }
     if (act === 'del-img') {
       const sec = secOf(id, curSec(id)); sec.imgs.splice(Number(b.dataset.i), 1); saveText(id); renderPapers(); return;
@@ -946,6 +1032,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       if (confirmDel !== id) { confirmDel = id; renderPapers(); return; }
       confirmDel = null; PAPERS = PAPERS.filter(x => x.id !== id); delete TEXTS[id];
       write(() => Promise.all([db.doc('papers/' + id).delete(), db.doc('texts/' + id).delete()]));
+      syncShared(id);
       renderAll(); return;
     }
     if (act === 'add-method') { form = { kind:'method', id:null, vals:{} }; renderMethods(); const f = $('g-term'); if (f) f.focus(); return; }
@@ -997,6 +1084,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         sec: Object.assign({}, (old && old.sec) || {}) };
       if (old && old.secNames) row.secNames = old.secNames.slice();
       if (old && old.notes) row.notes = old.notes;
+      if (old && old.share) row.share = true;
+      if (old && old.licence) row.licence = old.licence;
       if (old) PAPERS[PAPERS.indexOf(old)] = row; else PAPERS.push(row);
       write(() => Promise.all([db.doc('papers/' + id).set(row), newTopics && db.doc('site/topics').set({ list:newTopics })]));
     } else {
@@ -1038,6 +1127,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     db = d;
     try {
       const got = await Promise.all([d.collection('papers').get(), d.collection('methods').get(), d.doc('site/text').get()]);
+      const pubs = await d.collection('shared').get();
+      SHARED = {}; pubs.docs.forEach(x => { const v = x.data(); if (v && v.id) SHARED[v.id] = v; });
       const mine = await d.doc('site/topics').get();
       if (mine.exists) (mine.data().list || []).forEach(n => addTopic(n, 'My topics'));
       const st = got[2];
@@ -1054,7 +1145,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         const t = x.data(); if (!t || !t.id) return;
         const sections = {};
         (t.sections || []).forEach(function(s){
-          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) };
+          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })), title: s.title || '' };
         });
         TEXTS[t.id] = { sections: sections };
       });
