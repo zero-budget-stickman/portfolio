@@ -1,5 +1,21 @@
 {
- "papers": {},
+ "papers": {
+  "pmy516fla": {
+   "id": "pmy516fla",
+   "order": 1798326520174,
+   "topic": "breathing",
+   "title": "Sex-specific roles for yawning in the Emperor cichlid Boulengerochromis microlepis",
+   "authors": "Ayasha Abdalla-Wyse, Jaden Y. Da Silva, Ritambhara Kalia, Vasundhara Kalia, Samruddhi Landge, Purvi R. S. Munasinghe, Casey C. Schwartz, Maxwell E. R. Shafer",
+   "venue": "bioRxiv, 2026",
+   "url": "https://www.biorxiv.org/content/10.64898/2026.05.28.728490v1.full",
+   "dateRead": "2026-12-26",
+   "summary": "",
+   "thoughts": "",
+   "next": "",
+   "scan": "",
+   "sec": {}
+  }
+ },
  "methods": {},
  "site": {
   "text": {
