@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruce Levent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E9EDEE;--card:#F6F8F8;--ink:#121A24;--soft:#53636E;--rule:#C2CDD0;--mark:#A8342A;--deep:#1F4A47;--grid:rgba(18,26,36,.055)}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1519;--card:#141D22;--ink:#E6ECED;--soft:#92A3AB;--rule:#2A3942;--mark:#E0705F;--deep:#7FBDB4;--grid:rgba(230,236,237,.05)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 Newsreader,Georgia,serif;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3,h4,nav,.m,button{font-family:Archivo,system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.todo{color:var(--soft);font-style:italic}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.masthead{padding:34px 0 0}
+body[data-view="home"] .masthead{display:none}
+.masthead a.name{display:inline-block;font:600 19px/1 Archivo,sans-serif;letter-spacing:-.01em;text-decoration:none}
+.masthead .where{margin:7px 0 0;font-size:13.5px;color:var(--soft);font-family:Archivo,sans-serif}
+.sitenav{border-bottom:1px solid var(--rule);margin-top:22px}
+body[data-view="home"] .sitenav{margin-top:30px}
+.sitenav ul{display:flex;gap:2px;list-style:none;margin:0 auto;padding:0 24px;max-width:860px;overflow-x:auto;scrollbar-width:none}
+.sitenav ul::-webkit-scrollbar{display:none}
+.sitenav a{display:block;padding:11px 12px;text-decoration:none;font-size:14px;font-weight:500;color:var(--soft);white-space:nowrap;border-bottom:2px solid transparent}
+.sitenav a:hover{color:var(--ink)}
+.sitenav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--mark)}
+</style>
+<header>
+  <div class="masthead wrap">
+    <a class="name" href="#home">Bruce Levent</a>
+    <p class="where">Human Biology and Physiology · University of Toronto</p>
+  </div>
+  <nav class="sitenav" aria-label="Pages">
+    <ul>
+      <li><a href="#home">Start</a></li>
+      <li><a href="#papers">Papers</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#log">Reading log</a></li>
+      <li><a href="#about">Background</a></li>
+      <li class="edit-li"><button type="button" id="editbtn" data-act="toggle-edit" aria-pressed="false" hidden>Edit</button></li>
+    </ul>
+  </nav>
+</header>
+
+
+<style>
+.edit-li{margin-left:auto;display:flex;align-items:center}
+#editbtn{font:600 13px Archivo,sans-serif;color:var(--mark);background:none;border:1px solid var(--mark);border-radius:2px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+#editbtn[aria-pressed="true"]{background:var(--mark);color:var(--paper)}
+#editbar{position:sticky;top:0;z-index:5;background:var(--mark);color:#fff;font:500 13px Archivo,sans-serif;padding:7px 24px;text-align:center}
+#editbar span{margin-left:10px;font-weight:700}
+body[data-editing="true"] [data-k]{outline:1px dashed var(--mark);outline-offset:3px;cursor:text;min-width:2ch}
+.tools{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
+.tools.inline{display:inline-flex;margin:0 0 0 12px;vertical-align:middle}
+.tools button,.formrow button,button.add,.mine-head button{font:500 12.5px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:5px 10px;cursor:pointer}
+button.add,.formrow button[type="submit"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+form.edit label{display:block;font:600 12px Archivo,sans-serif;color:var(--soft);margin:14px 0 4px}
+form.edit label:first-child{margin-top:0}
+form.edit input,form.edit textarea,form.edit select{width:100%;font:400 16px/1.5 Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+form.edit textarea{resize:vertical}
+.formrow{display:flex;gap:8px;margin-top:18px}
+.mine{margin:18px 0 6px;padding:16px;border:1px dashed var(--mark);border-radius:3px}
+.mine-head{font:600 12px Archivo,sans-serif;color:var(--mark);margin:0 0 10px}
+.mine-head span{font-weight:400;color:var(--soft);margin-left:8px}
+.mine label{display:block;font:600 12px Archivo,sans-serif;color:var(--soft);margin:14px 0 4px}
+.mine textarea,.mine input.note{width:100%;font:400 16px/1.5 Newsreader,serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:8px 10px}
+.mine textarea{resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:500 12.5px Archivo,sans-serif;color:var(--soft);background:none;border:1px solid var(--rule);border-radius:2px;padding:5px 10px;cursor:pointer}
+.chip.has{color:var(--ink);border-color:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.formrow.top{margin:12px 0 8px}
+.mine-cols{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:26px;align-items:start}
+.mine-cols svg.links{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.mine-cols svg.links path{fill:none;stroke-width:1.5}
+.mine-cols svg.links circle{stroke:none}
+.mine-text{position:relative;white-space:pre-wrap;font-size:16px;padding:12px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:2px}
+.mine-text mark{color:#121A24;cursor:pointer;padding:1px 0}
+.c0{--hl:#F4D35E}.c1{--hl:#A9E5A0}.c2{--hl:#A8D3F7}.c3{--hl:#F6B6CB}
+mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
+.rail{position:relative}
+.bubble{position:absolute;left:0;right:0;background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--hl);border-radius:8px;padding:8px;box-shadow:0 2px 8px rgba(18,26,36,.12)}
+.bubble textarea.note{width:100%;font:400 14px/1.4 Newsreader,serif;border:0;background:none;color:var(--ink);padding:0;resize:vertical}
+.bubble button{font:500 11.5px Archivo,sans-serif;color:var(--soft);background:none;border:0;padding:4px 0 0;cursor:pointer;text-decoration:underline}
+.mine-hint{font:400 12px Archivo,sans-serif;color:var(--soft);margin:0;flex:1;align-self:center}
+@media(max-width:520px){.mine-cols{grid-template-columns:1fr}.bubble{position:static;margin-bottom:8px}.mine-cols svg.links{display:none}}
+@media(min-width:1400px){.mine-cols{grid-template-columns:minmax(0,1fr)}.rail{position:absolute;top:0;left:calc(100% + 64px);width:230px}}
+.anno{list-style:none;margin:10px 0 0;padding:0}
+.anno li{border-left:4px solid var(--hl);padding:2px 0 2px 12px;margin:0 0 12px}
+.anno q{display:inline;background:var(--hl);color:#121A24;font-size:15px;quotes:none;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.anno span{display:block;margin-top:5px}
+#hlbar{position:fixed;z-index:20;display:flex;gap:6px;padding:6px 8px;background:var(--ink);border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#hlbar[hidden]{display:none}
+#hlbar button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--hl);cursor:pointer;padding:0}
+</style>
+<div id="hlbar" role="toolbar" aria-label="Highlight colour" hidden><button type="button" class="c0" data-act="hl" data-c="0" aria-label="Yellow"></button><button type="button" class="c1" data-act="hl" data-c="1" aria-label="Green"></button><button type="button" class="c2" data-act="hl" data-c="2" aria-label="Blue"></button><button type="button" class="c3" data-act="hl" data-c="3" aria-label="Pink"></button></div>
+<div id="editbar" role="status" hidden>Edit mode. Click any outlined text to type over it. <span id="savemsg"></span></div>
+<main class="wrap">
+
+<style>
+.view{display:none;padding:52px 0 80px}
+.view[data-active="true"]{display:block}
+.vhead{font-size:15px;font-weight:600;color:var(--soft);margin:0 0 4px}
+.lede{max-width:56ch;color:var(--soft);margin:0 0 30px;font-size:16px}
+</style>
+
+<style>
+#home h1{font-size:clamp(38px,7vw,62px);font-weight:600;letter-spacing:-.025em;line-height:1;margin:0 0 12px}
+#home .where2{font-family:Archivo,sans-serif;font-size:15px;color:var(--soft);margin:0 0 22px}
+#home .stance{font-size:clamp(18px,2.2vw,21px);font-weight:300;max-width:48ch;margin:0 0 34px}
+.trace{width:100%;height:80px;display:block;overflow:visible;margin-bottom:30px}
+.trace path{fill:none;stroke:var(--deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.trace .baseline{stroke:var(--rule);stroke-width:1;stroke-dasharray:3 5}
+.tally{display:flex;gap:30px;flex-wrap:wrap;padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tally div{min-width:70px;font-family:Archivo,sans-serif;font-size:13px;color:var(--soft)}
+.tally b{display:block;font-weight:600;font-size:27px;line-height:1.1;color:var(--ink)}
+.jump{margin:34px 0 0}
+.jump h2{font-size:15px;font-weight:600;color:var(--soft);margin:0 0 14px}
+.jump ol{list-style:none;margin:0;padding:0}
+.jump li{border-bottom:1px solid var(--rule)}
+.jump a{display:flex;align-items:baseline;gap:14px;padding:13px 0;text-decoration:none}
+.jump a:hover .jt{color:var(--deep)}
+.jt{font:500 17px Newsreader,serif;flex:1}
+.jc{font-family:Archivo,sans-serif;font-size:13px;color:var(--soft);white-space:nowrap}
+#home .seeking{margin-top:36px;max-width:54ch;font-size:16px;color:var(--soft)}
+</style>
+<section class="view" id="home" data-active="true">
+  <h1>Bruce Levent</h1>
+  <p class="where2" data-k="k1">Third year · Human Biology and Physiology · University of Toronto</p>
+  <!-- EDIT: the line below names what you are into. Keep it short. -->
+  <p class="stance" data-k="k2">Neuroscience and physiology, and the genetics and computational work behind both.</p>
+  <svg class="trace" viewBox="0 0 900 80" preserveAspectRatio="none" aria-hidden="true">
+    <path class="baseline" d="M0 40 H900"/>
+    <path d="M0 40 C 30 40, 36 12, 60 12 C 84 12, 90 40, 120 40 C 150 40, 156 14, 180 14 C 204 14, 210 40, 240 40
+             L 268 40 L 272 22 L 276 40 L 300 40 L 304 18 L 308 40 L 332 40
+             C 360 40, 366 10, 390 10 C 414 10, 420 40, 450 40
+             C 480 40, 486 30, 510 30 C 534 30, 540 40, 570 40 H 640
+             C 668 40, 674 16, 698 16 C 722 16, 728 40, 758 40
+             C 788 40, 794 24, 818 24 C 842 24, 848 40, 900 40"/>
+  </svg>
+  <div class="tally">
+    <div><b id="n-papers">0</b> papers read</div>
+    <div><b id="n-queued">0</b> lined up</div>
+    <div><b id="n-methods">0</b> methods</div>
+  </div>
+  <div class="jump">
+    <h2>What I am reading about</h2>
+    <ol id="home-topics"></ol>
+  </div>
+  <p class="seeking" data-k="k3">Looking for a research position for summer 2027, in a lab working on the nervous system, physiology, or the genomics behind either.</p>
+</section>
+
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px}
+.filters button{font:500 13px Archivo,sans-serif;color:var(--soft);background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;cursor:pointer}
+.filters button:hover{color:var(--ink)}
+.filters button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.topic{margin:0 0 56px}
+.topic-head{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.topic-head h3{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0}
+.glyph{width:76px;height:26px;flex:none}
+.glyph path{fill:none;stroke:var(--deep);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.topic>p.blurb{margin:0 0 22px;max-width:52ch;font-size:13px;color:var(--soft);font-family:Archivo,sans-serif}
+.paper{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:22px 24px;margin-bottom:14px}
+.paper h4{font:500 19px/1.35 Newsreader,serif;margin:0 0 6px;letter-spacing:-.005em}
+.cite{margin:0 0 16px;font-size:13px;color:var(--soft);font-family:Archivo,sans-serif}
+.cite a{color:var(--deep)}
+.field{margin:16px 0 0}
+.field dt{font:600 12px Archivo,sans-serif;color:var(--soft);margin-bottom:3px}
+.field dd{margin:0;max-width:66ch}
+.field.next{border-left:2px solid var(--mark);padding-left:14px;margin-top:20px}
+.field.next dt{color:var(--mark)}
+.scan{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule);font-size:13px;font-family:Archivo,sans-serif}
+.scan a{color:var(--deep)}
+</style>
+<section class="view" id="papers">
+  <h2 class="vhead">Papers</h2>
+  <p class="lede">Grouped by what they are about, not by whose lab they came from. Each one gets a summary, what I made of it, and the experiment I would run next.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter by topic"></div>
+  <div id="topics"></div>
+</section>
+
+<style>
+.gloss{margin:0}
+.gloss div{padding:16px 0;border-bottom:1px solid var(--rule)}
+.gloss dt{font:600 16px Archivo,sans-serif;margin-bottom:5px}
+.gloss dd{margin:0;max-width:64ch;color:var(--soft)}
+</style>
+<section class="view" id="methods">
+  <h2 class="vhead">Methods</h2>
+  <p class="lede">Techniques I have had to learn to read. Written plainly, because if I cannot explain one in a sentence I have not understood the paper.</p>
+  <dl class="gloss" id="gloss"></dl>
+</section>
+
+<style>
+.log{width:100%;border-collapse:collapse;font-size:15px}
+.log th{text-align:left;font:600 12px Archivo,sans-serif;color:var(--soft);border-bottom:1px solid var(--rule);padding:0 10px 8px 0}
+.log td{padding:11px 10px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.log td.d,.log td.t{color:var(--soft);font-size:14px;font-family:Archivo,sans-serif;white-space:nowrap}
+@media(max-width:620px){.log td.t,.log th.t{display:none}}
+</style>
+<section class="view" id="log">
+  <h2 class="vhead">Reading log</h2>
+  <p class="lede">Newest first. Kept so the habit is visible, not just the conclusions.</p>
+  <table class="log"><thead><tr><th>Read</th><th>Paper</th><th class="t">Topic</th></tr></thead><tbody id="logbody"></tbody></table>
+</section>
+
+<style>
+#about .intro{max-width:62ch;margin:0 0 40px}
+.cvblock{margin:0 0 38px}
+.cvblock > h3{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 2px;padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.entry{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:15px 0;border-bottom:1px solid var(--rule)}
+.entry .yr{font-family:Archivo,sans-serif;font-size:13px;color:var(--soft);padding-top:3px}
+.entry h4{font-size:16px;font-weight:600;margin:0 0 2px}
+.entry .org{font-family:Archivo,sans-serif;font-size:13.5px;color:var(--soft);margin:0}
+.entry p.did{margin:7px 0 0;max-width:58ch;font-size:16px}
+@media(max-width:560px){.entry{grid-template-columns:1fr;gap:4px}.entry .yr{padding-top:0}}
+.plain{margin:0;padding:0;list-style:none}
+.plain li{padding:11px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.plain li a{color:var(--deep)}
+.plain li .note{display:block;font-family:Archivo,sans-serif;font-size:13px;color:var(--soft);margin-top:3px}
+</style>
+<section class="view" id="about">
+  <h2 class="vhead">Background</h2>
+  <p class="intro" data-k="k4">I am a third-year student at the University of Toronto, St. George, in the Human Biology and Physiology programs. My coursework has moved toward neuroscience and physiology, and I am most interested in how the nervous system regulates the body, including the genetic and computational side of that question.</p>
+
+  <div class="cvblock">
+    <h3>Education</h3>
+    <div class="entry">
+      <div class="yr" data-k="k5">Sept 2024 to June 2028</div>
+      <div>
+        <h4 data-k="k17">BSc Life Sciences</h4>
+        <p class="org" data-k="k29">University of Toronto, St. George · Victoria College</p>
+        <p class="did" data-k="k41">Cumulative GPA 3.11. Most recent term GPA 3.50 (Winter 2026). <span class="todo">Fall 2026 term GPA to add when posted.</span></p>
+        <p class="did" data-k="k42">Programs in Human Biology and Physiology. Coursework this year: Neurobiology of Behaviour, Synapse Neurobiology, Respiration Neurobiology, Neuroscience, Neuroanatomy, Endocrine Physiology, Animal Energetics, Eukaryotic Gene Expression, Biochemistry II, Epidemiology and Statistics.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k6">2024</div>
+      <div>
+        <h4 data-k="k18">International Baccalaureate Diploma</h4>
+        <p class="org" data-k="k30">Zurich International School</p>
+        <p class="did" data-k="k43">Honor Roll. Higher-level credit transferred to Toronto in biology, chemistry and French.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k7">2022</div>
+      <div>
+        <h4 data-k="k19">IGCSE</h4>
+        <p class="org" data-k="k31">Dulwich College Singapore</p>
+        <p class="did" data-k="k44">Pearson Certificate of Excellence.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvblock">
+    <h3>Work</h3>
+    <div class="entry">
+      <div class="yr" data-k="k8">2026</div>
+      <div>
+        <h4 data-k="k20">Writer</h4>
+        <p class="org" data-k="k32">Mercor</p>
+        <p class="did" data-k="k45">Evaluated how AI models carried out tasks and rated different models on how well they completed them.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k9">Summer 2026</div>
+      <div>
+        <h4 data-k="k21">Gardener</h4>
+        <p class="org" data-k="k33">Private residence</p>
+        <p class="did" data-k="k46">Maintained a private garden full time, eight hours a day, five days a week.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k10">2025</div>
+      <div>
+        <h4 data-k="k22">AI Audio Model Trainer</h4>
+        <p class="org" data-k="k34">Mercor</p>
+        <p class="did" data-k="k47">Annotated and quality-checked large-scale audio datasets used to train speech recognition, working to accuracy and reproducibility standards.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k11">2025</div>
+      <div>
+        <h4 data-k="k23">Line Cook</h4>
+        <p class="org" data-k="k35">Joey Restaurant Group</p>
+        <p class="did" data-k="k48">Worked to quality and safety protocols in a high-volume professional kitchen.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k12">2024</div>
+      <div>
+        <h4 data-k="k24">Stage Set Designer and Builder</h4>
+        <p class="org" data-k="k36">Zurich International School</p>
+        <p class="did" data-k="k49">Designed and built a full stage set with a four-person team, on schedule for a live theatrical performance.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k13">2022</div>
+      <div>
+        <h4 data-k="k25">Youth Sports Coach, Hockey and Football</h4>
+        <p class="org" data-k="k37">Independent</p>
+        <p class="did" data-k="k50">Coached and mentored over 30 students in grades 4 to 8, and helped organise the annual school sports day.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvblock">
+    <h3>Volunteering</h3>
+    <div class="entry">
+      <div class="yr" data-k="k14">2023</div>
+      <div>
+        <h4 data-k="k26">Biology Education Volunteer</h4>
+        <p class="org" data-k="k38">Kids with Cancer · Dulwich College Singapore</p>
+        <p class="did" data-k="k51">Designed and delivered interactive biology lessons for child cancer patients during COVID-19 quarantine.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k15">2023–24</div>
+      <div>
+        <h4 data-k="k27">Refugee Support Coordinator</h4>
+        <p class="org" data-k="k39">Zurich International School</p>
+        <p class="did" data-k="k52">Organised donation drives and goods distribution for refugee families, and led the communications and logistics.</p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="yr" data-k="k16">2023–24</div>
+      <div>
+        <h4 data-k="k28">Environmental Sustainability Lead</h4>
+        <p class="org" data-k="k40">Zurich International School</p>
+        <p class="did" data-k="k53">Implemented a school-wide recycling programme and campaigned successfully for water fountains to cut plastic waste.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvblock">
+    <h3>Other</h3>
+    <ul class="plain">
+      <li>English and French, fluent.</li>
+      <li>Dataset annotation and quality assurance.</li>
+      <li><a href="https://www.youtube.com/@ZeroBudgetStickman">Zero Budget Stickman</a> — stick-figure animation on YouTube, 46,000 subscribers.</li>
+    </ul>
+  </div>
+
+  <div class="cvblock">
+    <h3>Elsewhere</h3>
+    <ul class="plain">
+      <li>CV <span class="note todo">Add the link to the PDF.</span></li>
+      <li><a href="https://www.linkedin.com/in/brucelevent">LinkedIn</a></li>
+      <li><a href="mailto:bruce.levent@gmail.com">bruce.levent@gmail.com</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script src="store.js"></script>
+<script>
+/* ============================================================
+   EDIT HERE. Every page is built from these three lists.
+   Add a paper by copying one block and changing it.
+   Leave "thoughts" or "next" as "" and the page shows a
+   placeholder instead of pretending you wrote something.
+   ============================================================ */
+
+const TOPICS = [
+  { id:"breathing", name:"Breathing and the brain",
+    blurb:"How the nervous system keeps breathing going, and what happens to it in sleep and under sedation.",
+    glyph:"M2 18 C 14 18, 17 5, 28 5 C 39 5, 42 18, 54 18 C 62 18, 66 9, 74 13" },
+  { id:"synapses", name:"Synapses",
+    blurb:"How one neuron talks to the next, and how that transmission is turned up or down.",
+    glyph:"M2 20 H 20 L 24 4 C 27 4, 30 7, 33 12 C 38 20, 46 20, 52 20 H 74" },
+  { id:"whitematter", name:"White matter and injury",
+    blurb:"How the brain's wiring matures, and what injury does to that timetable.",
+    glyph:"M2 13 C 20 13, 26 4, 46 4 M2 13 C 20 13, 26 13, 46 13 M2 13 C 20 13, 26 22, 46 22 M46 4 H74 M46 13 H74 M46 22 H74" },
+  { id:"anoxia", name:"Surviving without oxygen",
+    blurb:"Animals that shut the brain down rather than let it die, and the ion channels that let them.",
+    glyph:"M2 8 L6 20 L10 6 L14 20 L18 7 L22 20 L26 10 L30 18 L34 14 H74" },
+  { id:"genomes", name:"Genomes and the brain",
+    blurb:"Reading DNA to explain how brains are built differently.",
+    glyph:"M2 12 C 12 2, 22 22, 32 12 C 42 2, 52 22, 62 12 C 68 7, 71 10, 74 12" }
+];
+
+let PAPERS = [
+  {
+    topic:"breathing",
+    title:"Cholinergic premotor modulation of hypoglossal motor activity identified from combined opto-dialysis in vivo",
+    authors:"Montandon G, Horner RL",
+    venue:"Journal of Neurophysiology",
+    url:"",
+    dateRead:"",
+    summary:"The hypoglossal motor nucleus drives the tongue muscles that hold the upper airway open, and a muscarinic acetylcholine mechanism there can suppress that activity. Anti-muscarinic drugs are already part of sleep apnoea pharmacotherapy, but where the cholinergic input comes from had not been shown in a living animal. Combining optogenetics with microdialysis, the authors found opposing inhibitory and excitatory modulation shaping tonic versus respiratory output from the nucleus.",
+    thoughts:"",
+    next:"",
+    scan:""
+  },
+  {
+    topic:"whitematter",
+    title:"Disrupted maturation of white matter microstructure after concussion is associated with internalizing behavior scores in female children",
+    authors:"Nishat E, Scratch SE, Ameis SH, Wheeler AL",
+    venue:"Biological Psychiatry, 2024",
+    url:"",
+    dateRead:"",
+    summary:"Studying behaviour after childhood concussion normally runs into the problem that nobody knows what the child was like beforehand. This study used imaging and behaviour data collected before the injuries happened. In female children, worse emotional and behavioural scores after concussion went with less change in superficial white matter, pointing at maturation stalling rather than visible damage.",
+    thoughts:"",
+    next:"",
+    scan:""
+  },
+  {
+    topic:"anoxia",
+    title:"Endogenous GABA-A and GABA-B receptor-mediated electrical suppression is critical to neuronal anoxia tolerance",
+    authors:"Pamenter ME, Hogg DW, Ormond J, Shin DS, Woodin MA, Buck LT",
+    venue:"PNAS, 2011",
+    url:"",
+    dateRead:"",
+    summary:"Painted turtles survive months without oxygen by shutting down the expensive parts of cellular activity rather than failing. This paper shows that inhibitory GABA-A and GABA-B signalling actively suppresses electrical activity in anoxic turtle cortex, and that blocking it breaks tolerance — so the quiet is produced, not simply a consequence of running out of fuel.",
+    thoughts:"",
+    next:"",
+    scan:""
+  }
+];
+
+let METHODS = [
+  { term:"Opto-dialysis", def:"Optogenetics and microdialysis run at the same site in a living animal: light switches a chosen population of neurons on or off while a drug is delivered locally and the local chemistry is sampled. It lets you ask which cells release a transmitter, not just whether the transmitter matters." },
+  { term:"Genioglossus EMG", def:"An electrode recording the electrical activity of the main tongue-protruding muscle. Because that muscle holds the upper airway open, its activity is the readout for most work on obstructive sleep apnoea." },
+  { term:"Diffusion-weighted imaging", def:"An MRI method that measures how water spreads through tissue. Water moves more freely along a nerve fibre than across it, so the pattern of restriction maps the brain's wiring without cutting anything." },
+  { term:"Neurite density", def:"A number estimated from diffusion imaging for how densely packed the fibres are in a piece of tissue. Used as a stand-in for how far a tract has matured." },
+  { term:"Whole-cell patch clamp", def:"A glass pipette seals onto a single cell and breaks through the membrane, so the experimenter controls the cell's voltage and records the current crossing it. The standard way to show which ion channels are open and when." }
+];
+
+/* ============= pages build themselves from here down ============= */
+(function(){
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => (typeof u === 'string' && u.indexOf('https://') === 0) ? u : '';
+  const VIEWS = ['home','papers','methods','log','about'];
+  const $ = id => document.getElementById(id);
+  const topicName = id => (TOPICS.find(t => t.id === id) || {}).name || '';
+
+  PAPERS.forEach((p, i) => { if (!p.id) p.id = 'p' + (i + 1); if (p.order == null) p.order = i + 1; });
+  METHODS.forEach((m, i) => { if (!m.id) m.id = 'm' + (i + 1); if (m.order == null) m.order = i + 1; });
+
+  let db = null, owner = false, editing = false, wantEdit = false;
+  let filter = '';
+  let form = null;            // { kind:'paper'|'method', id:null|string, vals:{} }
+  const SECTIONS = ['Abstract','Introduction','Methods','Results','Discussion'];
+  let TEXTS = {};             // paper id -> { sections:{ name:{ text, marks:[{a,b,n}] } } }  (owner only)
+  let activeSec = {};         // paper id -> section being worked on
+  let pasting = null;         // paper id whose current section is being pasted over
+  let siteText = {};          // data-k -> text
+  let confirmDel = null;      // id waiting for a second click
+  let queue = Promise.resolve();
+
+  function say(msg){ const el = $('savemsg'); if (el) el.textContent = msg || ''; }
+  function write(fn){
+    queue = queue.then(fn).then(() => say('Saved.'), () => say('Could not save. Only the owner can change this page.'));
+    return queue;
+  }
+
+  /* ---------- papers ---------- */
+  function field(label, value, prompt, cls){
+    const body = value ? esc(value) : '<span class="todo">' + prompt + '</span>';
+    return '<dl class="field ' + (cls || '') + '"><dt>' + label + '</dt><dd>' + body + '</dd></dl>';
+  }
+
+  function namesOf(id){
+    const p = PAPERS.find(x => x.id === id);
+    return (p && Array.isArray(p.secNames) && p.secNames.length) ? p.secNames : SECTIONS;
+  }
+  function curSec(id){ const n = namesOf(id); return n.indexOf(activeSec[id]) >= 0 ? activeSec[id] : n[0]; }
+  function secOf(id, name){
+    const t = TEXTS[id] || (TEXTS[id] = { sections:{} });
+    return t.sections[name] || (t.sections[name] = { text:'', marks:[] });
+  }
+  function marksHTML(sec){
+    const text = sec.text || ''; let out = '', at = 0;
+    sec.marks.forEach(function(m, i){
+      const a = Math.max(at, m.a), b = Math.min(text.length, m.b);
+      if (b <= a) return;
+      out += esc(text.slice(at, a)) + '<mark class="c' + (m.c || 0) + '" data-i="' + i + '">' + esc(text.slice(a, b)) + '</mark>';
+      at = b;
+    });
+    return out + esc(text.slice(at));
+  }
+
+  // the owner's working copy: paper text by section, highlights with notes, a summary per section
+  function mineHTML(p){
+    const id = esc(p.id), name = curSec(p.id), sec = secOf(p.id, name);
+    const chips = namesOf(p.id).map(function(s){
+      const has = secOf(p.id, s).text ? ' has' : '';
+      return '<button type="button" class="chip' + has + '" data-act="sec" data-id="' + id + '" data-sec="' + esc(s) + '" aria-pressed="' + (s === name) + '">' + esc(s) + '</button>';
+    }).join('');
+    let body;
+    if (pasting === p.id || !sec.text) {
+      body = '<label for="paste-' + id + '">Paste the ' + esc(name) + ' section here. Only you can see it.</label>' +
+        '<textarea id="paste-' + id + '" rows="8">' + esc(sec.text) + '</textarea>' +
+        '<div class="formrow"><button type="button" class="add" data-act="save-text" data-id="' + id + '">Save text</button>' +
+        (sec.text ? '<button type="button" data-act="cancel-paste">Cancel</button>' : '') + '</div>';
+    } else {
+      const bubbles = sec.marks.map(function(m, i){
+        return '<div class="bubble c' + (m.c || 0) + '" data-i="' + i + '">' +
+          '<textarea class="note" rows="2" aria-label="Note on this highlight" placeholder="Your note" data-id="' + id + '" data-i="' + i + '">' + esc(m.n || '') + '</textarea>' +
+          '<button type="button" data-act="unmark" data-id="' + id + '" data-i="' + i + '">Remove</button></div>';
+      }).join('');
+      body = '<div class="formrow top"><span class="mine-hint">Select text to highlight it and pick a colour. Notes sit beside the text.</span>' +
+        '<button type="button" data-act="replace-text" data-id="' + id + '">Replace text</button></div>' +
+        '<div class="mine-cols"><div class="mine-text" data-id="' + id + '">' + marksHTML(sec) + '</div>' +
+        '<div class="rail">' + bubbles + '</div><svg class="links" aria-hidden="true"></svg></div>';
+    }
+    return '<div class="mine"><p class="mine-head">My working copy <span>the full text is private to you; your highlights and notes show on the site</span></p>' +
+      '<div class="chips">' + chips + '</div>' + body +
+      '<label for="sum-' + id + '">Summary of the ' + esc(name) + ' section. This one shows on the site.</label>' +
+      '<textarea class="secsum" id="sum-' + id + '" rows="3" data-id="' + id + '" data-sec="' + esc(name) + '">' + esc((p.sec || {})[name] || '') + '</textarea>' +
+      '</div>';
+  }
+  function secPublic(p){
+    const sec = p.sec || {};
+    const notes = p.notes || {};
+    return namesOf(p.id).filter(s => sec[s] || (notes[s] && notes[s].length)).map(function(s){
+      const list = (notes[s] || []).map(n => '<li class="c' + (Number(n.c) || 0) + '"><q>' + esc(n.q) + '</q>' + (n.n ? '<span>' + esc(n.n) + '</span>' : '') + '</li>').join('');
+      return '<dl class="field"><dt>' + esc(s) + '</dt><dd>' + (sec[s] ? esc(sec[s]) : '') +
+        (list ? '<ul class="anno">' + list + '</ul>' : '') + '</dd></dl>';
+    }).join('');
+  }
+
+  function paperHTML(p){
+    if (form && form.kind === 'paper' && form.id === p.id) return paperForm(form.vals);
+    const cite = [p.authors, p.venue].filter(Boolean).map(esc).join('. ');
+    const url = safeUrl(p.url), scan = safeUrl(p.scan);
+    const link = url ? ' <a href="' + esc(url) + '">Read it</a>' : '';
+    const when = p.dateRead ? ' · read ' + esc(p.dateRead) : ' · <span class="todo">not read yet</span>';
+    const tools = editing ? '<div class="tools"><button type="button" data-act="edit-paper" data-id="' + esc(p.id) + '">Edit</button>' +
+      '<button type="button" data-act="del-paper" data-id="' + esc(p.id) + '">' + (confirmDel === p.id ? 'Delete for good?' : 'Delete') + '</button></div>' : '';
+    return '<article class="paper">' + tools +
+      '<h4>' + esc(p.title) + '</h4>' +
+      '<p class="cite">' + cite + link + when + '</p>' +
+      (editing && owner ? mineHTML(p) : secPublic(p)) +
+      field('Final summary', p.summary, 'Summary to write.') +
+      field('What I make of it', p.thoughts, 'My own reading of this one, still to write.') +
+      field('What I would test next', p.next, 'The experiment I would run, still to write.', 'next') +
+      (scan ? '<div class="scan"><a href="' + esc(scan) + '">Annotated copy</a></div>'
+            : '<div class="scan todo">Annotated copy to upload.</div>') +
+      '</article>';
+  }
+
+  function inp(id, label, val, type){
+    return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val) + '">';
+  }
+  function area(id, label, val, rows){
+    return '<label for="' + id + '">' + label + '</label><textarea id="' + id + '" rows="' + (rows || 4) + '">' + esc(val) + '</textarea>';
+  }
+  function paperForm(v){
+    const opts = TOPICS.map(t => '<option value="' + t.id + '"' + (t.id === v.topic ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
+    return '<form class="paper edit" data-form="paper">' +
+      inp('f-title', 'Title', v.title) +
+      inp('f-authors', 'Authors', v.authors) +
+      inp('f-venue', 'Journal and year', v.venue) +
+      '<label for="f-topic">Topic</label><select id="f-topic">' + opts + '</select>' +
+      inp('f-url', 'Link to the paper (https://…)', v.url, 'url') +
+      inp('f-date', 'Date read (leave empty if not read yet)', v.dateRead, 'date') +
+      area('f-summary', 'Final summary', v.summary, 5) +
+      area('f-thoughts', 'What I make of it', v.thoughts, 5) +
+      area('f-next', 'What I would test next', v.next, 4) +
+      inp('f-scan', 'Link to my annotated copy (https://…)', v.scan, 'url') +
+      '<div class="formrow"><button type="submit">Save paper</button><button type="button" data-act="cancel">Cancel</button></div>' +
+      '</form>';
+  }
+  function readPaperForm(){
+    const g = id => { const el = $(id); return el ? el.value.trim() : ''; };
+    return { title:g('f-title'), authors:g('f-authors'), venue:g('f-venue'), topic:g('f-topic'), url:g('f-url'),
+      dateRead:g('f-date'), summary:g('f-summary'), thoughts:g('f-thoughts'), next:g('f-next'), scan:g('f-scan') };
+  }
+
+  function renderPapers(){
+    const adder = editing
+      ? (form && form.kind === 'paper' && !form.id ? paperForm(form.vals)
+          : '<p><button type="button" class="add" data-act="add-paper">Add a paper</button></p>')
+      : '';
+    $('topics').innerHTML = adder +
+      TOPICS.filter(t => !filter || t.id === filter).map(function(t){
+        const ps = PAPERS.filter(p => p.topic === t.id);
+        return '<div class="topic">' +
+          '<div class="topic-head">' +
+            '<svg class="glyph" viewBox="0 0 76 26" aria-hidden="true"><path d="' + t.glyph + '"/></svg>' +
+            '<h3>' + esc(t.name) + '</h3>' +
+          '</div>' +
+          '<p class="blurb">' + esc(t.blurb) + '</p>' +
+          (ps.length ? ps.map(paperHTML).join('') : '<p class="todo">Nothing read here yet.</p>') +
+        '</div>';
+      }).join('');
+    [...$('filters').children].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.t || '') === filter)));
+    placeBubbles();
+  }
+  // line each note bubble up with its highlight, pushing down where two would overlap
+  function placeBubbles(){
+    const HL = ['#E0B83A', '#6FC466', '#5FA8E6', '#E888A8'];
+    document.querySelectorAll('.mine-cols').forEach(function(cols){
+      const text = cols.querySelector('.mine-text'), rail = cols.querySelector('.rail'), svg = cols.querySelector('svg.links');
+      const stacked = getComputedStyle(cols.querySelector('.bubble') || rail).position === 'static';
+      if (svg) svg.innerHTML = '';
+      if (stacked) { cols.style.minHeight = ''; rail.querySelectorAll('.bubble').forEach(b => b.style.top = ''); return; }
+      const base = cols.getBoundingClientRect();
+      let floor = 0, lines = '';
+      rail.querySelectorAll('.bubble').forEach(function(b){
+        const m = text.querySelector('mark[data-i="' + b.dataset.i + '"]');
+        const rects = m ? m.getClientRects() : [];
+        const last = rects.length ? rects[rects.length - 1] : null;
+        const want = last ? last.top - base.top - 14 : 0;
+        const top = Math.max(want, floor, 0);
+        b.style.top = top + 'px'; floor = top + b.offsetHeight + 8;
+        if (last) {
+          const br = b.getBoundingClientRect();
+          // run under the highlighted line, in the gap between lines, then curve out to the bubble
+          const tr = text.getBoundingClientRect();
+          const x1 = last.right - base.left, y1 = last.bottom - base.top + 2;
+          const xe = tr.right - base.left - 4;
+          const x2 = br.left - base.left, y2 = br.top - base.top + 18, mid = (xe + x2) / 2;
+          const col = HL[Number((b.className.match(/c(\d)/) || [0, 0])[1])] || HL[0];
+          lines += '<path stroke="' + col + '" d="M' + (last.left - base.left) + ' ' + y1 + ' H ' + xe + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + y2 + ', ' + x2 + ' ' + y2 + '"/>';
+        }
+      });
+      cols.style.minHeight = floor + 'px';
+      if (svg) svg.innerHTML = lines;
+    });
+  }
+  addEventListener('resize', placeBubbles);
+
+  // the colour picker that appears over a selection in the working copy
+  function showPicker(){
+    const bar = $('hlbar'); if (!bar) return;
+    const sel = getSelection();
+    if (!editing || !owner || !sel.rangeCount || sel.isCollapsed) { bar.hidden = true; return; }
+    const r = sel.getRangeAt(0);
+    const node = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentNode;
+    const box = node && node.closest ? node.closest('.mine-text') : null;
+    if (!box) { bar.hidden = true; return; }
+    bar.querySelectorAll('button').forEach(b => b.dataset.id = box.dataset.id);
+    bar.hidden = false;
+    const rc = r.getBoundingClientRect();
+    bar.style.top = Math.max(8, rc.top - bar.offsetHeight - 8) + 'px';
+    bar.style.left = Math.min(innerWidth - bar.offsetWidth - 8, Math.max(8, rc.left + rc.width / 2 - bar.offsetWidth / 2)) + 'px';
+  }
+  document.addEventListener('mouseup', () => setTimeout(showPicker, 0));
+  document.addEventListener('touchend', () => setTimeout(showPicker, 50));
+  document.addEventListener('keyup', e => { if (e.shiftKey || e.key === 'Shift') showPicker(); });
+  document.addEventListener('scroll', () => { const b = $('hlbar'); if (b) b.hidden = true; }, true);
+  document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#hlbar')) e.preventDefault(); });
+
+  /* ---------- methods ---------- */
+  function methodForm(v){
+    return '<form class="paper edit" data-form="method">' + inp('g-term', 'Method', v.term) + area('g-def', 'What it is, in plain words', v.def, 4) +
+      '<div class="formrow"><button type="submit">Save method</button><button type="button" data-act="cancel">Cancel</button></div></form>';
+  }
+  function renderMethods(){
+    const adder = editing
+      ? (form && form.kind === 'method' && !form.id ? methodForm(form.vals)
+          : '<p><button type="button" class="add" data-act="add-method">Add a method</button></p>')
+      : '';
+    $('gloss').innerHTML = adder + METHODS.map(function(m){
+      if (form && form.kind === 'method' && form.id === m.id) return methodForm(form.vals);
+      const tools = editing ? '<span class="tools inline"><button type="button" data-act="edit-method" data-id="' + esc(m.id) + '">Edit</button>' +
+        '<button type="button" data-act="del-method" data-id="' + esc(m.id) + '">' + (confirmDel === m.id ? 'Delete for good?' : 'Delete') + '</button></span>' : '';
+      return '<div><dt>' + esc(m.term) + tools + '</dt><dd>' + esc(m.def) + '</dd></div>';
+    }).join('');
+  }
+
+  /* ---------- start page, log, tallies ---------- */
+  function renderRest(){
+    $('home-topics').innerHTML = TOPICS.map(function(t){
+      const here = PAPERS.filter(p => p.topic === t.id);
+      const read = here.filter(p => p.dateRead).length;
+      const count = read ? read + ' read' : (here.length ? here.length + ' lined up' : 'nothing yet');
+      return '<li><a href="#papers" data-topic="' + t.id + '"><span class="jt">' + esc(t.name) + '</span><span class="jc">' + count + '</span></a></li>';
+    }).join('');
+    const dated = PAPERS.filter(p => p.dateRead).sort((a, b) => String(b.dateRead).localeCompare(String(a.dateRead)));
+    $('logbody').innerHTML = dated.length
+      ? dated.map(p => '<tr><td class="d">' + esc(p.dateRead) + '</td><td>' + esc(p.title) + '</td><td class="t">' + esc(topicName(p.topic)) + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="todo">Nothing read yet. A paper appears here once it has a date read.</td></tr>';
+    $('n-papers').textContent = dated.length;
+    $('n-queued').textContent = PAPERS.length - dated.length;
+    $('n-methods').textContent = METHODS.length;
+  }
+  function renderAll(){ renderPapers(); renderMethods(); renderRest(); }
+
+  /* ---------- plain text that can be typed over in edit mode ---------- */
+  function applyText(){
+    document.querySelectorAll('[data-k]').forEach(function(el){
+      const k = el.dataset.k;
+      if (Object.prototype.hasOwnProperty.call(siteText, k) && document.activeElement !== el) el.textContent = siteText[k];
+    });
+  }
+  function setEditable(){
+    document.body.setAttribute('data-editing', String(editing));
+    document.querySelectorAll('[data-k]').forEach(function(el){
+      if (editing) { el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true'); }
+      else { el.removeAttribute('contenteditable'); }
+    });
+    const b = $('editbtn');
+    if (b) { b.hidden = !owner; b.textContent = editing ? 'Done editing' : 'Edit'; b.setAttribute('aria-pressed', String(editing)); }
+    const bar = $('editbar'); if (bar) bar.hidden = !editing;
+  }
+  document.addEventListener('focusout', function(e){
+    const el = e.target;
+    if (!editing || !el.dataset || !el.dataset.k || !db) return;
+    const v = el.textContent.replace(/\s+/g, ' ').trim();
+    if (siteText[el.dataset.k] === v) return;
+    siteText[el.dataset.k] = v;
+    el.textContent = v;
+    const copy = Object.assign({}, siteText, { _seeded: '1' });
+    write(() => db.doc('site/text').set(copy));
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.k) { e.preventDefault(); e.target.blur(); }
+  });
+  document.addEventListener('paste', function(e){
+    if (!(e.target.closest && e.target.closest('[data-k]'))) return;
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ');
+    const sel = getSelection(); if (!sel.rangeCount) return;
+    sel.deleteFromDocument(); sel.getRangeAt(0).insertNode(document.createTextNode(t)); sel.collapseToEnd();
+  });
+
+  /* ---------- buttons ---------- */
+  function saveText(id){
+    const t = TEXTS[id] || { sections:{} };
+    const sections = namesOf(id).filter(s => t.sections[s] && t.sections[s].text).map(s => ({
+      name: s, text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })) }));
+    // what visitors see: each highlighted passage with its note, never the whole text
+    const p = PAPERS.find(x => x.id === id);
+    if (p) {
+      const notes = {};
+      sections.forEach(function(sc){
+        if (!sc.marks.length) return;
+        notes[sc.name] = sc.marks.map(function(m){
+          const q = sc.text.slice(m.a, m.b).replace(/\s+/g, ' ').trim();
+          return { q: q.length > 320 ? q.slice(0, 320) + '…' : q, n: m.n || '', c: m.c || 0 };
+        });
+      });
+      p.notes = notes;
+      const row = Object.assign({}, p);
+      write(() => db.doc('papers/' + id).set(row));
+    }
+    return write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
+  }
+  document.addEventListener('change', function(e){
+    const el = e.target; if (!db || !owner || !el.dataset) return;
+    if (el.classList.contains('note')) {
+      const sec = secOf(el.dataset.id, curSec(el.dataset.id));
+      const m = sec.marks[Number(el.dataset.i)]; if (!m) return;
+      m.n = el.value.trim(); saveText(el.dataset.id);
+    } else if (el.classList.contains('secsum')) {
+      const p = PAPERS.find(x => x.id === el.dataset.id); if (!p) return;
+      p.sec = Object.assign({}, p.sec || {}); p.sec[el.dataset.sec] = el.value.trim();
+      const row = Object.assign({}, p);
+      write(() => db.doc('papers/' + p.id).set(row));
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    const mark = e.target.closest && e.target.closest('.mine-text mark');
+    if (mark && owner) {
+      const n = mark.closest('.mine').querySelector('.note[data-i="' + mark.dataset.i + '"]');
+      if (n) n.focus();
+      return;
+    }
+    const b = e.target.closest && e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act, id = b.dataset.id;
+    if (act !== 'del-paper' && act !== 'del-method') confirmDel = null;
+
+    if (act === 'sec') { activeSec[id] = b.dataset.sec; pasting = null; renderPapers(); return; }
+    if (act === 'replace-text') { pasting = id; renderPapers(); return; }
+    if (act === 'cancel-paste') { pasting = null; renderPapers(); return; }
+    if (act === 'save-text') {
+      const sec = secOf(id, curSec(id)), v = ($('paste-' + id) || {}).value || '';
+      if (v !== sec.text) { sec.text = v; sec.marks = []; saveText(id); }
+      pasting = null; renderPapers(); return;
+    }
+    if (act === 'unmark') {
+      const sec = secOf(id, curSec(id));
+      sec.marks.splice(Number(b.dataset.i), 1); saveText(id); renderPapers(); return;
+    }
+    if (act === 'hl') {
+      $('hlbar').hidden = true;
+      const box = document.querySelector('.mine-text[data-id="' + id + '"]'); const sel = getSelection();
+      if (!box || !sel.rangeCount) return;
+      const r = sel.getRangeAt(0);
+      if (r.collapsed || !box.contains(r.startContainer) || !box.contains(r.endContainer)) { say('Select some text inside your copy first.'); return; }
+      const pre = document.createRange(); pre.selectNodeContents(box); pre.setEnd(r.startContainer, r.startOffset);
+      const a = pre.toString().length, z = a + r.toString().length;
+      const sec = secOf(id, curSec(id));
+      if (sec.marks.some(m => a < m.b && z > m.a)) { say('That overlaps a highlight you already have.'); return; }
+      sec.marks.push({ a:a, b:z, n:'', c:Number(b.dataset.c) || 0 }); sec.marks.sort((x, y) => x.a - y.a);
+      sel.removeAllRanges(); saveText(id); renderPapers();
+      const n = document.querySelector('.note[data-id="' + id + '"][data-i="' + sec.marks.findIndex(m => m.a === a) + '"]'); if (n) n.focus();
+      return;
+    }
+    if (act === 'add-paper') { form = { kind:'paper', id:null, vals:{ topic: filter || TOPICS[0].id } }; renderPapers(); const f = $('f-title'); if (f) f.focus(); return; }
+    if (act === 'edit-paper') {
+      const p = PAPERS.find(x => x.id === id); if (!p) return;
+      form = { kind:'paper', id:id, vals:Object.assign({}, p) }; renderPapers(); return;
+    }
+    if (act === 'del-paper') {
+      if (confirmDel !== id) { confirmDel = id; renderPapers(); return; }
+      confirmDel = null; PAPERS = PAPERS.filter(x => x.id !== id); delete TEXTS[id];
+      write(() => Promise.all([db.doc('papers/' + id).delete(), db.doc('texts/' + id).delete()]));
+      renderAll(); return;
+    }
+    if (act === 'add-method') { form = { kind:'method', id:null, vals:{} }; renderMethods(); const f = $('g-term'); if (f) f.focus(); return; }
+    if (act === 'edit-method') { const m = METHODS.find(x => x.id === id); if (!m) return; form = { kind:'method', id:id, vals:Object.assign({}, m) }; renderMethods(); return; }
+    if (act === 'del-method') {
+      if (confirmDel !== id) { confirmDel = id; renderMethods(); return; }
+      confirmDel = null; METHODS = METHODS.filter(x => x.id !== id);
+      write(() => db.doc('methods/' + id).delete()); renderAll(); return;
+    }
+    if (act === 'cancel') { form = null; renderAll(); return; }
+    if (act === 'toggle-edit') { editing = !editing; form = null; pasting = null; setEditable(); renderAll(); say(''); return; }
+  });
+
+  document.addEventListener('submit', function(e){
+    const f = e.target.closest && e.target.closest('form[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    if (!db) return;
+    if (f.dataset.form === 'paper') {
+      const v = readPaperForm();
+      if (!v.title) { say('A paper needs a title.'); return; }
+      const id = form.id || ('p' + Date.now().toString(36));
+      const old = PAPERS.find(x => x.id === id);
+      const row = { id:id, order: old ? old.order : Date.now(), topic:v.topic, title:v.title, authors:v.authors, venue:v.venue,
+        url:v.url, dateRead:v.dateRead, summary:v.summary, thoughts:v.thoughts, next:v.next, scan:v.scan,
+        sec: Object.assign({}, (old && old.sec) || {}) };
+      if (old && old.secNames) row.secNames = old.secNames.slice();
+      if (old && old.notes) row.notes = old.notes;
+      if (old) PAPERS[PAPERS.indexOf(old)] = row; else PAPERS.push(row);
+      write(() => db.doc('papers/' + id).set(row));
+    } else {
+      const term = $('g-term').value.trim(), def = $('g-def').value.trim();
+      if (!term) { say('A method needs a name.'); return; }
+      const id = form.id || ('m' + Date.now().toString(36));
+      const old = METHODS.find(x => x.id === id);
+      const row = { id:id, order: old ? old.order : Date.now(), term:term, def:def };
+      if (old) METHODS[METHODS.indexOf(old)] = row; else METHODS.push(row);
+      write(() => db.doc('methods/' + id).set(row));
+    }
+    form = null; renderAll();
+  });
+
+  /* ---------- filter chips and start-page topic links ---------- */
+  const fh = $('filters');
+  fh.innerHTML = '<button type="button" data-t="">All topics</button>' +
+    TOPICS.map(t => '<button type="button" data-t="' + t.id + '">' + esc(t.name) + '</button>').join('');
+  fh.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.t || ''; renderPapers(); } });
+  $('home-topics').addEventListener('click', e => { const a = e.target.closest('a[data-topic]'); if (a) { filter = a.dataset.topic; renderPapers(); } });
+
+  /* ---------- one page at a time, chosen by the address bar ---------- */
+  const titles = { home:'Bruce Levent', papers:'Papers', methods:'Methods', log:'Reading log', about:'Background' };
+  function show(){
+    const want = location.hash.replace('#', '');
+    const view = VIEWS.includes(want) ? want : 'home';
+    VIEWS.forEach(v => $(v).setAttribute('data-active', String(v === view)));
+    document.body.setAttribute('data-view', view);
+    document.querySelectorAll('.sitenav a').forEach(a =>
+      a.setAttribute('aria-current', a.getAttribute('href') === '#' + view ? 'page' : 'false'));
+    document.title = view === 'home' ? titles.home : titles[view] + ' — Bruce Levent';
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show);
+
+  /* ---------- saved edits: load them when the page can reach its store ---------- */
+  async function connect(){
+    let d = null;
+    try { d = await window.siteStore.open(); } catch (e) { d = null; say(e.message); }
+    if (!d) return;
+    db = d;
+    try {
+      const got = await Promise.all([d.collection('papers').get(), d.collection('methods').get(), d.doc('site/text').get()]);
+      const st = got[2];
+      if (st.exists) {
+        const byOrder = (a, b) => (a.order || 0) - (b.order || 0);
+        PAPERS = got[0].docs.map(x => Object.assign({}, x.data())).filter(x => x.id).sort(byOrder);
+        METHODS = got[1].docs.map(x => Object.assign({}, x.data())).filter(x => x.id).sort(byOrder);
+        siteText = Object.assign({}, st.data()); delete siteText._seeded;
+      }
+    } catch (e) { /* keep what the page shipped with */ }
+    try {
+      const ts = await d.collection('texts').get();
+      ts.docs.forEach(function(x){
+        const t = x.data(); if (!t || !t.id) return;
+        const sections = {};
+        (t.sections || []).forEach(function(s){
+          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })) };
+        });
+        TEXTS[t.id] = { sections: sections };
+      });
+      owner = true;
+    } catch (e) { owner = false; }
+        if (owner && wantEdit) editing = true;
+    if (!form) { applyText(); setEditable(); renderAll(); }
+  }
+
+  function start(saved){
+    saved = saved || {};
+    wantEdit = !!saved.editing;
+    if (typeof saved.filter === 'string') filter = saved.filter;
+    if (saved.form && saved.form.kind) form = null, wantEdit = true, pendingForm = saved.form;
+    setEditable(); renderAll(); show();
+    connect().then(function(){
+      if (pendingForm && owner) { editing = true; form = pendingForm; pendingForm = null; setEditable(); renderAll(); }
+    });
+  }
+  let pendingForm = null;
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function(){
+    let f = null;
+    if (form) f = { kind: form.kind, id: form.id, vals: form.kind === 'paper' && $('f-title') ? readPaperForm()
+      : ($('g-term') ? { term: $('g-term').value, def: $('g-def').value } : form.vals) };
+    return { editing: editing, filter: filter, form: f };
+  });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

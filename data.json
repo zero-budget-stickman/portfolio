@@ -1,0 +1,114 @@
+{
+ "papers": {
+  "p1": {
+   "authors": "Montandon G, Horner RL",
+   "dateRead": "",
+   "id": "p1",
+   "next": "",
+   "order": 1,
+   "scan": "",
+   "sec": {},
+   "summary": "The hypoglossal motor nucleus drives the tongue muscles that hold the upper airway open, and a muscarinic acetylcholine mechanism there can suppress that activity. Anti-muscarinic drugs are already part of sleep apnoea pharmacotherapy, but where the cholinergic input comes from had not been shown in a living animal. Combining optogenetics with microdialysis, the authors found opposing inhibitory and excitatory modulation shaping tonic versus respiratory output from the nucleus.",
+   "thoughts": "",
+   "title": "Cholinergic premotor modulation of hypoglossal motor activity identified from combined opto-dialysis in vivo",
+   "topic": "breathing",
+   "url": "",
+   "venue": "Journal of Neurophysiology"
+  },
+  "p2": {
+   "authors": "Nishat E, Scratch SE, Ameis SH, Wheeler AL",
+   "dateRead": "",
+   "id": "p2",
+   "next": "",
+   "order": 2,
+   "scan": "",
+   "sec": {},
+   "summary": "Studying behaviour after childhood concussion normally runs into the problem that nobody knows what the child was like beforehand. This study used imaging and behaviour data collected before the injuries happened. In female children, worse emotional and behavioural scores after concussion went with less change in superficial white matter, pointing at maturation stalling rather than visible damage.",
+   "thoughts": "",
+   "title": "Disrupted maturation of white matter microstructure after concussion is associated with internalizing behavior scores in female children",
+   "topic": "whitematter",
+   "url": "",
+   "venue": "Biological Psychiatry, 2024"
+  },
+  "p3": {
+   "authors": "Pamenter ME, Hogg DW, Ormond J, Shin DS, Woodin MA, Buck LT",
+   "dateRead": "",
+   "id": "p3",
+   "next": "",
+   "order": 3,
+   "scan": "",
+   "sec": {},
+   "summary": "Painted turtles survive months without oxygen by shutting down the expensive parts of cellular activity rather than failing. This paper shows that inhibitory GABA-A and GABA-B signalling actively suppresses electrical activity in anoxic turtle cortex, and that blocking it breaks tolerance — so the quiet is produced, not simply a consequence of running out of fuel.",
+   "thoughts": "",
+   "title": "Endogenous GABA-A and GABA-B receptor-mediated electrical suppression is critical to neuronal anoxia tolerance",
+   "topic": "anoxia",
+   "url": "",
+   "venue": "PNAS, 2011"
+  },
+  "p4": {
+   "authors": "Leng G",
+   "dateRead": "",
+   "id": "p4",
+   "next": "",
+   "notes": {},
+   "order": 4,
+   "scan": "",
+   "sec": {},
+   "secNames": [
+    "Abstract",
+    "Introduction",
+    "The birth of neuroendocrinology",
+    "Neuropeptides",
+    "Regulation of mRNA expression",
+    "Regulation of receptor expression",
+    "Stimulus-secretion coupling",
+    "Autocrine regulation",
+    "Neurohormonal actions",
+    "Reflections"
+   ],
+   "summary": "",
+   "thoughts": "",
+   "title": "The endocrinology of the brain",
+   "topic": "synapses",
+   "url": "https://doi.org/10.1530/EC-18-0367",
+   "venue": "Endocrine Connections, 2018"
+  }
+ },
+ "methods": {
+  "m1": {
+   "def": "Optogenetics and microdialysis run at the same site in a living animal: light switches a chosen population of neurons on or off while a drug is delivered locally and the local chemistry is sampled. It lets you ask which cells release a transmitter, not just whether the transmitter matters.",
+   "id": "m1",
+   "order": 1,
+   "term": "Opto-dialysis"
+  },
+  "m2": {
+   "def": "An electrode recording the electrical activity of the main tongue-protruding muscle. Because that muscle holds the upper airway open, its activity is the readout for most work on obstructive sleep apnoea.",
+   "id": "m2",
+   "order": 2,
+   "term": "Genioglossus EMG"
+  },
+  "m3": {
+   "def": "An MRI method that measures how water spreads through tissue. Water moves more freely along a nerve fibre than across it, so the pattern of restriction maps the brain's wiring without cutting anything.",
+   "id": "m3",
+   "order": 3,
+   "term": "Diffusion-weighted imaging"
+  },
+  "m4": {
+   "def": "A number estimated from diffusion imaging for how densely packed the fibres are in a piece of tissue. Used as a stand-in for how far a tract has matured.",
+   "id": "m4",
+   "order": 4,
+   "term": "Neurite density"
+  },
+  "m5": {
+   "def": "A glass pipette seals onto a single cell and breaks through the membrane, so the experimenter controls the cell's voltage and records the current crossing it. The standard way to show which ion channels are open and when.",
+   "id": "m5",
+   "order": 5,
+   "term": "Whole-cell patch clamp"
+  }
+ },
+ "site": {
+  "text": {
+   "_seeded": "1"
+  }
+ }
+}

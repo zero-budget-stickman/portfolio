@@ -1,0 +1,121 @@
+/* Saving for the portfolio. Visitors read data.json. The owner signs in with a GitHub
+   token (kept only in that browser) and edits are committed to the two repositories. */
+(function(){
+  const OWNER = 'zero-budget-stickman';
+  const SITE = { repo:'portfolio', path:'data.json' };           // public
+  const DRAFTS = { repo:'portfolio-drafts', path:'texts.json' }; // private working copies
+  const KEY = 'portfolio-token';
+  const token = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+  const url = f => 'https://api.github.com/repos/' + OWNER + '/' + f.repo + '/contents/' + f.path;
+  const head = () => ({ Authorization:'Bearer ' + token(), Accept:'application/vnd.github+json' });
+  const enc = s => { const b = new TextEncoder().encode(s); let o = ''; b.forEach(c => o += String.fromCharCode(c)); return btoa(o); };
+  const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+  async function read(f){
+    const r = await fetch(url(f), { headers:head(), cache:'no-store' });
+    if (!r.ok) throw Object.assign(new Error('GitHub said ' + r.status + ' for ' + f.repo), { status:r.status });
+    const j = await r.json();
+    return { sha:j.sha, data:JSON.parse(dec(j.content)) };
+  }
+
+  let badge, pending = 0;
+  function status(t){
+    if (!badge) {
+      badge = document.createElement('div'); badge.setAttribute('role', 'status');
+      badge.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99;font:600 13px Archivo,system-ui;background:var(--card);color:var(--ink);border:1px solid var(--rule);padding:6px 10px';
+      document.body.appendChild(badge);
+    }
+    badge.textContent = t; badge.hidden = !t;
+  }
+  addEventListener('beforeunload', e => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* one queue per file: changes made close together go up as a single commit */
+  function queue(f){
+    let ops = [], waiting = [], timer = null, chain = Promise.resolve();
+    async function flush(){
+      const batch = ops, done = waiting; ops = []; waiting = []; timer = null;
+      try {
+        for (let tries = 0; ; tries++) {
+          const cur = await read(f);
+          batch.forEach(op => op(cur.data));
+          const r = await fetch(url(f), { method:'PUT', headers:head(), body:JSON.stringify({
+            message:'Edit from the site', sha:cur.sha, content:enc(JSON.stringify(cur.data, null, 1)) }) });
+          if (r.ok) break;
+          if (r.status !== 409 || tries > 3) throw new Error('GitHub said ' + r.status);
+        }
+        done.forEach(d => d.ok());
+      } catch (e) {
+        ops = batch.concat(ops);             // keep the change for the next save
+        status('Not saved: ' + e.message + '. Make another edit to retry.');
+        done.forEach(d => d.no(e));
+        pending -= done.length; return;
+      }
+      pending -= done.length;
+      if (!pending) { status('Saved. The public page updates in a minute or two.'); setTimeout(() => { if (!pending) status(''); }, 4000); }
+    }
+    return op => new Promise((ok, no) => {
+      ops.push(op); waiting.push({ ok, no }); pending++; status('Saving…');
+      clearTimeout(timer); timer = setTimeout(() => { chain = chain.then(flush); }, 1500);
+    });
+  }
+
+  function makeStore(pub, drafts){
+    const save = { site:queue(SITE), drafts:queue(DRAFTS) };
+    const bag = name => name === 'texts' ? drafts : pub;
+    const q = name => name === 'texts' ? save.drafts : save.site;
+    const snap = v => ({ exists:v !== undefined, data:() => JSON.parse(JSON.stringify(v)) });
+    return {
+      collection: name => ({ get: async () => {
+        if (name === 'texts' && !drafts) throw new Error('private');
+        return { docs:Object.values(bag(name)[name] || {}).map(snap) };
+      } }),
+      doc: path => {
+        const [name, id] = path.split('/');
+        const change = fn => {
+          const copyFn = d => { d[name] = d[name] || {}; fn(d[name]); };
+          copyFn(bag(name));
+          return q(name)(copyFn);
+        };
+        return {
+          get: async () => snap((bag(name)[name] || {})[id]),
+          set: v => { const c = JSON.stringify(v); return change(o => { o[id] = JSON.parse(c); }); },
+          delete: () => change(o => { delete o[id]; })
+        };
+      }
+    };
+  }
+
+  function signIn(){
+    const d = document.createElement('dialog');
+    d.style.cssText = 'max-width:420px;background:var(--card);color:var(--ink);border:1px solid var(--rule);padding:20px';
+    d.innerHTML = '<form method="dialog"><p>Owner sign-in. Paste your GitHub token. It stays in this browser.</p>' +
+      '<input type="password" aria-label="GitHub token" autocomplete="off" style="width:100%;padding:8px">' +
+      '<p><button value="ok">Sign in</button> <button value="out">Sign out</button> <button value="">Cancel</button></p></form>';
+    document.body.appendChild(d);
+    d.addEventListener('close', () => {
+      const v = d.querySelector('input').value.trim();
+      history.replaceState(null, '', location.pathname);
+      try {
+        if (d.returnValue === 'ok' && v) localStorage.setItem(KEY, v);
+        if (d.returnValue === 'out') localStorage.removeItem(KEY);
+      } catch (e) { alert('This browser is blocking storage, so sign-in cannot be kept.'); }
+      if (d.returnValue) location.reload(); else d.remove();
+    });
+    d.showModal();
+  }
+  const check = () => { if (location.hash === '#signin') signIn(); };
+  addEventListener('hashchange', check); addEventListener('DOMContentLoaded', check);
+
+  window.siteStore = { open: async function(){
+    if (token()) {
+      try {
+        const [pub, drafts] = await Promise.all([read(SITE), read(DRAFTS)]);
+        return makeStore(pub.data, drafts.data);
+      } catch (e) {
+        status('Sign-in did not work (' + e.message + '). Add #signin to the address to try again.');
+      }
+    }
+    const r = await fetch('data.json', { cache:'no-store' });
+    return r.ok ? makeStore(await r.json(), null) : null;
+  } };
+})();
