@@ -82,6 +82,13 @@
      "text": "In a previous study, the activity of multiple freely behaving individuals of B. microlepis were recorded, and wake (active) and rest states were identified based on swimming speed and a rolling window threshold for activity31. In these data, rest is used as a proxy for sleep, and is analogous to similar states in zebrafish and other fish species that meet the behavioural criteria for sleep35. In analyzing these recordings, we observed that individual fish yawned frequently, opening their mouths fully and stretching their fins, analogous to yawn behaviours across animals, including humans (Fig. 1a). Taking advantage of our high resolution and extensive recordings, in the present study we quantify and analyze these yawns to test three theories for the existence and functions of yawns in animals (Fig. 1b). First, we examine if there are differences in the frequency, timing, or functions of yawns between females and males. Second, we examine the roles of yawns in state transitions between active and inactive (sleep) states. Third, we test if yawns are contagious in cichlid fishes.\n\nA total of 2917 yawns were observed over a 48 hour (h) period across seven individuals and > 300 hours of recordings (Fig. 2a, Supplemental Data 1), with a mean of 416.71 yawns per individual (± 93 SD). No differences were observed in the total amount (P = 0.20) or duration (P = 0.67) of yawns between males (N = 3) and females (N = 4) (Fig. 2b-c). However, we did observe a difference in the temporal distribution of yawning between sexes (Fig. 2d), whereby males yawn at a significantly higher rate at night and dawn (13.75 - 12.5 yawns per hour) compared to during the day or dusk (6.55 - 4.08 yawns per hour; P = 0.0037), and females show a steady rate of yawns per hour in every phase (between 5.38 - 8.36 yawns per hour; P = 0.21). These results suggest that these fish display sexual dimorphism in the timing of yawns, but not the total amount or duration of yawns per individual.",
      "marks": [],
      "imgs": []
+    },
+    {
+     "name": "Results › Yawns delay transitions from wake to sleep in cichlids",
+     "title": "Yawns delay transitions from wake to sleep in cichlids",
+     "text": "",
+     "marks": [],
+     "imgs": []
     }
    ]
   }
