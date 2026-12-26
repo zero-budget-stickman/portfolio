@@ -1,13 +1,6 @@
 {
  "papers": {},
- "methods": {
-  "m5": {
-   "def": "A glass pipette seals onto a single cell and breaks through the membrane, so the experimenter controls the cell's voltage and records the current crossing it. The standard way to show which ion channels are open and when.",
-   "id": "m5",
-   "order": 5,
-   "term": "Whole-cell patch clamp"
-  }
- },
+ "methods": {},
  "site": {
   "text": {
    "_seeded": "1"
