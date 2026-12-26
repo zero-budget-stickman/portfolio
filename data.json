@@ -1,12 +1,6 @@
 {
  "papers": {},
  "methods": {
-  "m4": {
-   "def": "A number estimated from diffusion imaging for how densely packed the fibres are in a piece of tissue. Used as a stand-in for how far a tract has matured.",
-   "id": "m4",
-   "order": 4,
-   "term": "Neurite density"
-  },
   "m5": {
    "def": "A glass pipette seals onto a single cell and breaks through the membrane, so the experimenter controls the cell's voltage and records the current crossing it. The standard way to show which ion channels are open and when.",
    "id": "m5",
