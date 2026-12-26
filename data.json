@@ -44,34 +44,6 @@
    "topic": "anoxia",
    "url": "",
    "venue": "PNAS, 2011"
-  },
-  "p4": {
-   "authors": "Leng G",
-   "dateRead": "",
-   "id": "p4",
-   "next": "",
-   "notes": {},
-   "order": 4,
-   "scan": "",
-   "sec": {},
-   "secNames": [
-    "Abstract",
-    "Introduction",
-    "The birth of neuroendocrinology",
-    "Neuropeptides",
-    "Regulation of mRNA expression",
-    "Regulation of receptor expression",
-    "Stimulus-secretion coupling",
-    "Autocrine regulation",
-    "Neurohormonal actions",
-    "Reflections"
-   ],
-   "summary": "",
-   "thoughts": "",
-   "title": "The endocrinology of the brain",
-   "topic": "synapses",
-   "url": "https://doi.org/10.1530/EC-18-0367",
-   "venue": "Endocrine Connections, 2018"
   }
  },
  "methods": {
