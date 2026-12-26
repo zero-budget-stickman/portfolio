@@ -1,12 +1,6 @@
 {
  "papers": {},
  "methods": {
-  "m3": {
-   "def": "An MRI method that measures how water spreads through tissue. Water moves more freely along a nerve fibre than across it, so the pattern of restriction maps the brain's wiring without cutting anything.",
-   "id": "m3",
-   "order": 3,
-   "term": "Diffusion-weighted imaging"
-  },
   "m4": {
    "def": "A number estimated from diffusion imaging for how densely packed the fibres are in a piece of tissue. Used as a stand-in for how far a tract has matured.",
    "id": "m4",
