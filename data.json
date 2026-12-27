@@ -259,6 +259,11 @@
       "q": "advantage of our high resolution and extensive recordings",
       "n": "Huge dataset\n- Few individuals which is a weakness",
       "c": 0
+     },
+     {
+      "q": "First, we examine if there are differences in the frequency, timing, or functions of yawns between females and males. Second, we examine the roles of yawns in state transitions between active and inactive (sleep) states. Third, we test if yawns are contagious in cichlid fishes.",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -755,6 +760,12 @@
         "dx": -256,
         "dy": 34
        }
+      },
+      {
+       "a": 815,
+       "b": 1093,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": [
