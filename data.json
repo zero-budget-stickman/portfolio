@@ -547,6 +547,13 @@
    "term": "Cell culture",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cjcza": {
+   "id": "mmy6cjcza",
+   "order": 1798406065270,
+   "term": "Patch-clamp electrophysiology",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
