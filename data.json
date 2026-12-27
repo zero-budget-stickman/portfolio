@@ -308,6 +308,11 @@
       "q": "adapted a method used in primate species",
       "n": "Already a proven design, and likely less caveat since not species dependent but logic dependent. Caveat is just timing window",
       "c": 2
+     },
+     {
+      "q": "less likely to occur within 30 seconds",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -1104,6 +1109,12 @@
         "dx": -271,
         "dy": -152
        }
+      },
+      {
+       "a": 1265,
+       "b": 1303,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": [
