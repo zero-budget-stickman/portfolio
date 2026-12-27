@@ -657,38 +657,7 @@
    "scan": "",
    "sec": {},
    "secNames": [
-    "Abstract",
-    "Introduction",
-    "Results",
-    "Results › An operant conditioning paradigm for larval zebrafish",
-    "Results › Recurring brain state dynamics show bifurcation for different decision outcomes",
-    "Results › Performance-dependent brain-wide changes in functional connectivity precede motor response",
-    "Results › Cerebellar ipsi-contralateral difference neuroactivity predicts decision outcome on the trial-by-trial level",
-    "Results › The ramping rate of bilateral cerebellar population dynamics determines decision time at the trial-by-trial level",
-    "Discussion",
-    "Methods",
-    "Methods › LEAD CONTACT AND MATERIALS AVAILABILITY",
-    "Methods › Animal Subjects",
-    "Methods › Whole-brain Calcium Imaging with the Operant Conditioning Task, and Signal Extraction",
-    "Methods › Training Protocol and Animal Behavior",
-    "Methods › Pre-processing of the Neuronal Signals",
-    "Methods › Behavior Classification",
-    "Methods › Decision Time",
-    "Methods › Performance-dependent Bifurcation of Brain States",
-    "Methods › Partial Correlation Coefficients",
-    "Methods › t-SNE on the Brain States",
-    "Methods › t-SNE on the Neuronal Space",
-    "Methods › Measuring Coordination and Integration Across Brain Regions",
-    "Methods › Identification of the Neurons of Cerebellum and ARTR for Further Analysis",
-    "Methods › Population Dynamics using Demixed PCA (dPCA)",
-    "Methods › Analysis of Pre-Motor Decision-Dependent Activity",
-    "Methods › Analysis of Ramping Activity",
-    "Methods › Analysis of Ipsi-Contra Interaction",
-    "Methods › Two-Photon Imaging in Specific Cerebellar Cell Types",
-    "Methods › Two-Photon Lesions in Targeted Brain Regions",
-    "Methods › Analysis of Spontaneous Freely Behaving Swimming Behaviors",
-    "Methods › QUANTIFICATION AND STATISTICAL ANALYSIS",
-    "Methods › DATA AND SOFTWARE AVAILABILITY"
+    "Abstract"
    ],
    "notes": {},
    "share": false,
@@ -2021,18 +1990,6 @@
      "name": "Discussion",
      "title": "",
      "text": "Here, using the largest study of its kind, we characterised the temporal activity patterns of 60 ecologically diverse species of cichlid fishes from Lake Tanganyika. We provide evidence that temporal niche partitioning was an important component of niche diversification in this cichlid adaptive radiation. Our work extends on a study examining the activity patterns of 11 cichlid species over a 24 hr period from the Lake Malawi cichlid adaptive radiation14. In that study, while most species were diurnal or had no clear rhythm, one displayed nocturnal activity, prompting the authors to speculate that different activity patterns may have contributed to niche partitioning within the lake14. Our study provides extensive evidence of temporal niche partitioning by examining in depth (6 days/nights) a large number of species (60) from a well characterised adaptive radiation in a ‘common garden’ setup. Moreover, by integrating behavioural data with eco-morphological data for each species, we observe that cichlid species which occupy similar habitat and diet niches feature different temporal activity niches, and species with similar temporal niches differ in their habitat, morphology, and diet specialisations. These results demonstrate that temporal niche partitioning is an independent axis of diversification.\n\nTemporal niche partitioning has mainly been observed in distantly related species7,9,41. For example, temporal niche partitioning was observed in large coastal sharks8, and in mammals9,42. Conversely, several studies have looked at the temporal activity patterns of closely-related, but non-sympatric Drosophila species, and have found that these species all have similar temporal patterns, but differ most in their amount of activity43,44. Detailed studies of more species and other adaptive radiations in ecologically-relevant contexts (within social groups such as in Lloyd et al., 202345, and more complex environments) as well as studies in the wild will be required to understand the full complexity of daily activity patterns.\n\nFurthermore, our work suggests that transitions between diurnal and nocturnal activity patterns are facilitated through an intermediate crepuscular state or “bridge”. This observation confirms and extends previous categorical studies on the temporal activity patterns of skinks46, geckos47, and mammals24–26,48, in which direct evolutionary transitions between diurnal and nocturnal activity patterns are slower than transitions from crepuscular/cathemeral to diurnal and nocturnal patterns. Our study provides high resolution quantitative, rather than categorical, behavioural evidence for species occupying a continuum of behavioural states consistent with this bridge hypothesis. Ancestral reconstructions of temporal activity across a more complete cichlid phylogeny could provide evidence of the “bridge” state at ancestral nodes where transitions are predicted to have occurred, and determine the tempo and dynamics of temporal niche partitioning in this system.\n\nOur study also provides an important set of candidate loci that may underlie specific temporal activity patterns. Temporal activity patterns in cichlids are polygenic, primarily due to differential usage of SNPs across clades. It has been suggested that polygenic trait architectures are better than simple architectures at promoting rapid and stable speciation in sympatry49,50. Interestingly, we found no evidence for the involvement of circadian clock genes in diurnal, nocturnal, and crepuscular preferences, or in total rest. This lack of associations with clock genes suggests that evolutionary transitions in activity patterns occur independently of, and downstream of the core circadian clock. This is consistent with work showing that diurnal and nocturnal mammals have no systematic differences in their circadian timing systems51,52. Modelling studies have also demonstrated that changes in the activity phase of circuits downstream of the clock can explain switches between diurnal and nocturnal behaviour53. Indeed, we observed enrichment for genes associated with neuronal function and synaptic transmission. Many of these genes are also associated with human neurological and neuropsychiatric disorders, including Alzheimer’s, ADHD, and epilepsy/seizures. Furthermore, sleep phenotypes and neurological disorders have overlapping genetic components in humans54, and neuropeptides controlling sleep and wake states have been linked to the occurrence and severity of seizures55. Our results also suggest an overlap between the molecular mechanisms underlying evolutionary transitions in activity patterns and sleep duration and quality in humans from GWAS studies33,34. Future work will determine which SNPs and genes are causally linked to evolutionary shifts in activity patterns in cichlids, and whether these are the same mechanisms governing shifts across other clades, including mammals.",
-     "marks": [],
-     "imgs": []
-    }
-   ]
-  },
-  "pmy6cwad7": {
-   "id": "pmy6cwad7",
-   "sections": [
-    {
-     "name": "Abstract",
-     "title": "",
-     "text": "Goal-directed behavior requires the interaction of multiple brain regions. How these regions and their interactions with brain-wide activity drive action selection is less understood. We have investigated this question by combining whole-brain volumetric calcium imaging using light-field microscopy and an operant-conditioning task in larval zebrafish. We find global, recurring dynamics of brain states to exhibit pre-motor bifurcations toward mutually exclusive decision outcomes. These dynamics arise from a distributed network displaying trial-by-trial functional connectivity changes, especially between cerebellum and habenula, which correlate with decision outcome. Within this network the cerebellum shows particularly strong and predictive pre-motor activity (>10 s before movement initiation), mainly within the granule cells. Turn directions are determined by the difference neuroactivity between the ipsilateral and contralateral hemispheres, while the rate of bi-hemispheric population ramping quantitatively predicts decision time on the trial-by-trial level. Our results highlight a cognitive role of the cerebellum and its importance in motor planning.",
      "marks": [],
      "imgs": []
     }
