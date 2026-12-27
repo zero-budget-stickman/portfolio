@@ -319,7 +319,12 @@
        "a": 3866,
        "b": 3954,
        "n": "Interesting idea. Yawn contagion = social hierarchies and caveats",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "r",
+        "dx": 69,
+        "dy": -136
+       }
       },
       {
        "a": 4044,
