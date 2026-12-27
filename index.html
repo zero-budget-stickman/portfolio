@@ -478,11 +478,37 @@ let METHODS = [
 /* Extra topics offered in the Topic menu. A topic only shows on the site once a paper uses it. */
 const MORE_TOPICS = {"Behaviour and evolution": ["Animal behaviour", "Yawning and arousal", "Sleep and activity timing", "Circadian rhythms", "Social behaviour", "Sex differences", "Evolution and adaptation", "Ecology and niche partitioning", "Fish neuroscience", "Comparative physiology"], "Genes and cells": ["Comparative genomics", "Gene expression", "Cell types", "Development", "Molecular neuroscience", "Cell biology", "Genetics"], "Brain and nervous system": ["Neuroanatomy", "Brain evolution", "Hypothalamus", "Neural circuits", "Synaptic transmission", "Motor control", "Sensory systems", "Learning and memory", "Brain imaging", "Neurodevelopment", "Brain injury and concussion", "Mental health", "Neurodegeneration"], "Body and health": ["Respiratory physiology", "Sleep apnoea", "Cardiovascular physiology", "Endocrinology", "Metabolism and energetics", "Hypoxia", "Epidemiology", "Clinical research"]};
 const PLAIN_GLYPH = "M2 13 H74";
+// one line drawing per topic, loosely shaped like its subject
+const GLYPHS = {
+  "Yawning and arousal": "M2 17 H18 C 30 17, 28 3, 40 3 C 52 3, 50 17, 60 17 H74",
+  "Sleep and activity timing": "M2 20 H14 V7 H28 V20 H42 V7 H56 V20 H74",
+  "Neurodegeneration": "M2 13 H28 M33 13 H45 M51 13 H58 M64 13 H67 M73 13 H74",
+  "Brain injury and concussion": "M2 10 H30 L35 4 M41 22 L46 16 H74",
+  "Neurodevelopment": "M2 13 H22 C 34 13, 34 5, 46 5 H74 M22 13 C 34 13, 34 21, 46 21 H74 M46 13 H74 M22 13 H46",
+  "Fish neuroscience": "M2 13 C 7 10, 12 10, 17 13 C 23 17, 29 18, 36 13 C 44 6, 52 4, 59 13 C 64 21, 70 22, 74 18",
+  "Brain imaging": "M2 9 C 22 1, 54 1, 74 9 M2 16 C 22 8, 54 8, 74 16 M2 23 C 22 15, 54 15, 74 23",
+  "Hypoxia": "M2 5 H22 C 38 5, 36 21, 52 21 H74",
+  "Respiratory physiology": "M2 20 C 11 20, 9 6, 20 6 C 31 6, 29 20, 38 20 C 47 20, 45 6, 56 6 C 67 6, 65 20, 74 20",
+  "Synaptic transmission": "M2 13 H26 C 34 13, 34 4, 34 4 V22 C 34 22, 34 13, 26 13 M40 8 h2 M44 14 h2 M39 19 h2 M50 4 V22 C 50 22, 50 13, 58 13 H74",
+  "Clinical research": "M2 15 H22 L27 10 L32 15 H38 L42 3 L47 23 L51 15 H58 C 62 15, 62 8, 66 8 C 70 8, 70 15, 74 15"
+};
+// any other topic gets a wave of its own, worked out from its name
+function glyphFor(name){
+  if (GLYPHS[name]) return GLYPHS[name];
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 2 + h % 4, w = 72 / n, a = 5 + (h >>> 3) % 6, sharp = (h >>> 7) % 2;
+  let d = 'M2 13';
+  for (let i = 0; i < n; i++) {
+    const x = 2 + i * w, y = i % 2 ? 13 + a : 13 - a;
+    d += sharp ? ' L' + (x + w / 2) + ' ' + y + ' L' + (x + w) + ' 13' : ' Q' + (x + w / 2) + ' ' + y + ' ' + (x + w) + ' 13';
+  }
+  return d;
+}
 const topicId = name => 't-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function addTopic(name, group){
   const have = TOPICS.find(t => t.name.toLowerCase() === name.toLowerCase());
   if (have) return have.id;
-  const t = { id:topicId(name), name:name, blurb:"", glyph:PLAIN_GLYPH, group:group };
+  const t = { id:topicId(name), name:name, blurb:"", glyph:glyphFor(name), group:group };
   TOPICS.push(t); return t.id;
 }
 Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)));
