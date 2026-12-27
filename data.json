@@ -282,7 +282,7 @@
      },
      {
       "q": "males yawn at a significantly higher rate at night and dawn",
-      "n": "Males yawn more females stay steady, although tests only between each sex not the sexes tested against each other, dimorphism claim is not firmly shown",
+      "n": "Males yawn more females stay steady, although tests only between each sex not the sexes tested against each other, dimorphism claim is not firmly shown, although male pattern is significant.",
       "c": 1
      }
     ]
@@ -1017,8 +1017,13 @@
       {
        "a": 1555,
        "b": 1614,
-       "n": "Males yawn more females stay steady, although tests only between each sex not the sexes tested against each other, dimorphism claim is not firmly shown",
-       "c": 1
+       "n": "Males yawn more females stay steady, although tests only between each sex not the sexes tested against each other, dimorphism claim is not firmly shown, although male pattern is significant.",
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -151,
+        "dy": 170
+       }
       }
      ],
      "imgs": [
