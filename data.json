@@ -209,7 +209,7 @@
      },
      {
       "q": "by the total number of hours spent in each phase",
-      "n": "",
+      "n": "Each time phase is of different hours, used ANOVA for phase comparisons. Tells whether at least one phase compares from the others.",
       "c": 2
      }
     ]
@@ -577,7 +577,7 @@
       {
        "a": 486,
        "b": 534,
-       "n": "",
+       "n": "Each time phase is of different hours, used ANOVA for phase comparisons. Tells whether at least one phase compares from the others.",
        "c": 2
       }
      ],
