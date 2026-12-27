@@ -554,6 +554,13 @@
    "term": "Patch-clamp electrophysiology",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cjgn7": {
+   "id": "mmy6cjgn7",
+   "order": 1798406070019,
+   "term": "Behavioural tracking",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
