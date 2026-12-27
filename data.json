@@ -1755,7 +1755,12 @@
        "a": 1090,
        "b": 1116,
        "n": "30 seconds seems o be such a tight window although these fish change states very frequently. Every switch has a timestamp",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -277,
+        "dy": 67
+       }
       },
       {
        "a": 1265,
@@ -1770,8 +1775,8 @@
        "c": 2,
        "pos": {
         "side": "l",
-        "dx": -243,
-        "dy": -110
+        "dx": -254,
+        "dy": -191
        }
       }
      ],
