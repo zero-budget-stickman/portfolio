@@ -293,6 +293,11 @@
       "q": "diurnally",
       "n": "Active by day therefore dawn and night is rest time, so more yawns when known to rest.",
       "c": 1
+     },
+     {
+      "q": "state transitions in mammals, birds, and fish1",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -1061,6 +1066,12 @@
         "dx": 88,
         "dy": -128
        }
+      },
+      {
+       "a": 207,
+       "b": 254,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": [
