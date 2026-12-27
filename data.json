@@ -279,6 +279,11 @@
       "q": "P = 0.67",
       "n": "Well above 0.05 so not statistically significant",
       "c": 2
+     },
+     {
+      "q": "males yawn at a significantly higher rate at night and dawn",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -1008,6 +1013,12 @@
         "dx": -254,
         "dy": 3
        }
+      },
+      {
+       "a": 1555,
+       "b": 1614,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": [
