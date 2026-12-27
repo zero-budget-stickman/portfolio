@@ -228,6 +228,11 @@
       "c": 0
      },
      {
+      "q": "yawns occurring on the second day",
+      "n": "",
+      "c": 1
+     },
+     {
       "q": "30 seconds of an observed neighbour yawn were compared between the yawns and matched controls",
       "n": "If neighbors yawn more than normal then social yawning.",
       "c": 0
@@ -627,6 +632,12 @@
         "dx": -293,
         "dy": -85
        }
+      },
+      {
+       "a": 2555,
+       "b": 2589,
+       "n": "",
+       "c": 1
       },
       {
        "a": 2664,
