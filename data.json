@@ -176,7 +176,7 @@
     "Methods › Quantifying yawns": [
      {
       "q": "yawn quantification",
-      "n": "",
+      "n": "Total count of yawns per fish",
       "c": 1
      }
     ]
@@ -459,7 +459,7 @@
       {
        "a": 68,
        "b": 87,
-       "n": "",
+       "n": "Total count of yawns per fish",
        "c": 1
       }
      ],
