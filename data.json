@@ -142,6 +142,11 @@
       "q": "temporal",
       "n": "Time aspect",
       "c": 2
+     },
+     {
+      "q": "We find evidence to support the sexual dimorphism hypothesis in fish, observing differences in the temporal distribution and function of yawns between males and females. We find support for the state change hypothesis, and that yawns stimulate arousal around behavioural transitions. We then speculate on the roles of ya…",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -358,6 +363,12 @@
         "dx": -271,
         "dy": -221
        }
+      },
+      {
+       "a": 4942,
+       "b": 5302,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": []
