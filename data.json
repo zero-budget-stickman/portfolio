@@ -526,6 +526,13 @@
    "term": "Immunohistochemistry",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cixjq": {
+   "id": "mmy6cixjq",
+   "order": 1798406045270,
+   "term": "Immunofluorescence",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
