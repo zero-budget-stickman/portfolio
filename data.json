@@ -483,7 +483,12 @@
        "a": 591,
        "b": 756,
        "n": "Antecedence shown however consequences were not, only timing was measured.",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -298,
+        "dy": -222
+       }
       }
      ],
      "imgs": []
