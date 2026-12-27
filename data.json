@@ -533,6 +533,13 @@
    "term": "Immunofluorescence",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cj5em": {
+   "id": "mmy6cj5em",
+   "order": 1798406055454,
+   "term": "Confocal microscopy",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
