@@ -540,6 +540,13 @@
    "term": "Confocal microscopy",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cj8pl": {
+   "id": "mmy6cj8pl",
+   "order": 1798406059737,
+   "term": "Cell culture",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
