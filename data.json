@@ -291,7 +291,7 @@
     "Results › Yawns delay transitions from wake to sleep in cichlids": [
      {
       "q": "diurnally",
-      "n": "",
+      "n": "Active by day therefore dawn and night is rest time, so more yawns when known to rest.",
       "c": 1
      }
     ]
@@ -1054,7 +1054,7 @@
       {
        "a": 128,
        "b": 137,
-       "n": "",
+       "n": "Active by day therefore dawn and night is rest time, so more yawns when known to rest.",
        "c": 1
       }
      ],
