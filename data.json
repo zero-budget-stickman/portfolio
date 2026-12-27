@@ -313,6 +313,11 @@
       "q": "less likely to occur within 30 seconds",
       "n": "If a yawn boosts arousal then the fish should stay awake.",
       "c": 1
+     },
+     {
+      "q": "observed in males",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -1115,6 +1120,12 @@
        "b": 1303,
        "n": "If a yawn boosts arousal then the fish should stay awake.",
        "c": 1
+      },
+      {
+       "a": 1393,
+       "b": 1410,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": [
