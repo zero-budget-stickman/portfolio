@@ -196,6 +196,11 @@
       "q": "Paired t-tests",
       "n": "Test vs. Control",
       "c": 3
+     },
+     {
+      "q": "unpaired t-tests",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -540,6 +545,12 @@
        "a": 43,
        "b": 58,
        "n": "Test vs. Control",
+       "c": 3
+      },
+      {
+       "a": 121,
+       "b": 137,
+       "n": "",
        "c": 3
       }
      ],
