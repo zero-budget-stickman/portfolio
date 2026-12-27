@@ -107,6 +107,11 @@
       "q": "the observation that males of highly dimorphic primate species tend to yawn more than females",
       "n": "Mentioned in abstract",
       "c": 1
+     },
+     {
+      "q": "sexual dimorphism is characterized by canine size",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -256,6 +261,12 @@
        "b": 1866,
        "n": "Mentioned in abstract",
        "c": 1
+      },
+      {
+       "a": 2105,
+       "b": 2154,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": []
