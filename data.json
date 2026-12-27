@@ -178,6 +178,11 @@
       "q": "yawn quantification",
       "n": "Total count of yawns per fish",
       "c": 1
+     },
+     {
+      "q": "A yawn was defined as when the fish opened their mouth, stretched their jaw fully (the widest point of the yawn), then closed their mouth (Fig. 1a)",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -461,6 +466,12 @@
        "b": 87,
        "n": "Total count of yawns per fish",
        "c": 1
+      },
+      {
+       "a": 89,
+       "b": 236,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": []
