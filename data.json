@@ -226,6 +226,11 @@
       "q": "30 seconds of a behavioural transition",
       "n": "Fish change constantly between active and rest.",
       "c": 0
+     },
+     {
+      "q": "30 seconds of an observed neighbour yawn were compared between the yawns and matched controls",
+      "n": "",
+      "c": 0
      }
     ]
    },
@@ -622,6 +627,12 @@
         "dx": -293,
         "dy": -85
        }
+      },
+      {
+       "a": 2664,
+       "b": 2757,
+       "n": "",
+       "c": 0
       }
      ],
      "imgs": []
