@@ -214,7 +214,7 @@
      },
      {
       "q": "Each observed yawn was compared to a time matched control timepoint one day after the observation",
-      "n": "Clever method",
+      "n": "Clever method. As controls for time of day and fish change a lot at different hours.",
       "c": 1
      },
      {
@@ -593,12 +593,12 @@
       {
        "a": 1493,
        "b": 1590,
-       "n": "Clever method",
+       "n": "Clever method. As controls for time of day and fish change a lot at different hours.",
        "c": 1,
        "pos": {
         "side": "l",
-        "dx": -245,
-        "dy": -163
+        "dx": -269,
+        "dy": -213
        }
       },
       {
