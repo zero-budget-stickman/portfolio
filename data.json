@@ -519,6 +519,13 @@
    "term": "ELISA",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6citai": {
+   "id": "mmy6citai",
+   "order": 1798406039754,
+   "term": "Immunohistochemistry",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
