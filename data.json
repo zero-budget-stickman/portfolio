@@ -229,7 +229,7 @@
      },
      {
       "q": "yawns occurring on the second day",
-      "n": "",
+      "n": "Day one controls come from day 2 and vise versa",
       "c": 1
      },
      {
@@ -636,8 +636,13 @@
       {
        "a": 2555,
        "b": 2589,
-       "n": "",
-       "c": 1
+       "n": "Day one controls come from day 2 and vise versa",
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -246,
+        "dy": -47
+       }
       },
       {
        "a": 2664,
