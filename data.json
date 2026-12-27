@@ -196,7 +196,14 @@
    "licence": "CC BY 4.0"
   }
  },
- "methods": {},
+ "methods": {
+  "mmy6aujvc": {
+   "id": "mmy6aujvc",
+   "order": 1798403228184,
+   "term": "Paired t-test",
+   "def": ""
+  }
+ },
  "site": {
   "text": {
    "_seeded": "1"
