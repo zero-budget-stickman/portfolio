@@ -33,6 +33,11 @@
       "q": "ubiquitous",
       "n": "Occurs everywhere",
       "c": 3
+     },
+     {
+      "q": "stimulating arousal",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -60,6 +65,12 @@
        "b": 62,
        "n": "Occurs everywhere",
        "c": 3
+      },
+      {
+       "a": 140,
+       "b": 159,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": []
