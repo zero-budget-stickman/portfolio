@@ -44,7 +44,7 @@ body[data-view="home"] .sitenav{margin-top:30px}
     <ul>
       <li><a href="#home">Start</a></li>
       <li><a href="#papers">Papers</a></li>
-      <li><a href="#methods">Methods</a></li>
+      <li><a href="#methods">Methods and techniques</a></li>
       <li><a href="#log">Reading log</a></li>
       <li><a href="#about">Background</a></li>
       <li class="edit-li"><button type="button" id="editbtn" data-act="toggle-edit" aria-pressed="false" hidden>Edit</button></li>
@@ -224,11 +224,16 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .gloss div{padding:16px 0;border-bottom:1px solid var(--rule)}
 .gloss dt{font:600 16px Archivo,sans-serif;margin-bottom:5px}
 .gloss dd{margin:0;max-width:64ch;color:var(--soft)}
+.meth{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.meth h3{font:600 14px Archivo,sans-serif;color:var(--soft);margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.meth .gloss{display:block}
+.meth .gloss>*{margin-bottom:20px}
+@media(max-width:620px){.meth{grid-template-columns:1fr}}
 </style>
 <section class="view" id="methods">
-  <h2 class="vhead">Methods</h2>
+  <h2 class="vhead">Methods and techniques</h2>
   <p class="lede">Techniques I have had to learn to read. Written plainly, because if I cannot explain one in a sentence I have not understood the paper.</p>
-  <dl class="gloss" id="gloss"></dl>
+  <div class="meth"><div><h3>Methods</h3><dl class="gloss" id="gloss"></dl></div><div><h3>Techniques</h3><dl class="gloss" id="gloss-tech"></dl></div></div>
 </section>
 
 <style>
@@ -911,20 +916,25 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
 
   /* ---------- methods ---------- */
   function methodForm(v){
-    return '<form class="paper edit" data-form="method">' + inp('g-term', 'Method', v.term) + area('g-def', 'What it is, in plain words', v.def, 4) +
-      '<div class="formrow"><button type="submit">Save method</button><button type="button" data-act="cancel">Cancel</button></div></form>';
+    const tech = v.kind === 'technique';
+    return '<form class="paper edit" data-form="method">' + inp('g-term', tech ? 'Technique' : 'Method', v.term) + area('g-def', 'What it is, in plain words', v.def, 4) +
+      '<div class="formrow"><label>Column <select id="g-kind"><option value="method">Methods</option><option value="technique"' + (tech ? ' selected' : '') + '>Techniques</option></select></label>' +
+      '<button type="submit">Save</button><button type="button" data-act="cancel">Cancel</button></div></form>';
   }
   function renderMethods(){
-    const adder = editing
-      ? (form && form.kind === 'method' && !form.id ? methodForm(form.vals)
-          : '<p><button type="button" class="add" data-act="add-method">Add a method</button></p>')
-      : '';
-    $('gloss').innerHTML = adder + METHODS.map(function(m){
-      if (form && form.kind === 'method' && form.id === m.id) return methodForm(form.vals);
-      const tools = editing ? '<span class="tools inline"><button type="button" data-act="edit-method" data-id="' + esc(m.id) + '">Edit</button>' +
-        '<button type="button" data-act="del-method" data-id="' + esc(m.id) + '">' + (confirmDel === m.id ? 'Delete for good?' : 'Delete') + '</button></span>' : '';
-      return '<div><dt>' + esc(m.term) + tools + '</dt><dd>' + esc(m.def) + '</dd></div>';
-    }).join('');
+    [['method', 'gloss', 'Add a method'], ['technique', 'gloss-tech', 'Add a technique']].forEach(function(col){
+      const kind = col[0];
+      const adder = editing
+        ? (form && form.kind === 'method' && !form.id && (form.vals.kind || 'method') === kind ? methodForm(form.vals)
+            : '<p><button type="button" class="add" data-act="add-method" data-kind="' + kind + '">' + col[2] + '</button></p>')
+        : '';
+      $(col[1]).innerHTML = adder + METHODS.filter(m => (m.kind || 'method') === kind).map(function(m){
+        if (form && form.kind === 'method' && form.id === m.id) return methodForm(form.vals);
+        const tools = editing ? '<span class="tools inline"><button type="button" data-act="edit-method" data-id="' + esc(m.id) + '">Edit</button>' +
+          '<button type="button" data-act="del-method" data-id="' + esc(m.id) + '">' + (confirmDel === m.id ? 'Delete for good?' : 'Delete') + '</button></span>' : '';
+        return '<div><dt>' + esc(m.term) + tools + '</dt><dd>' + esc(m.def) + '</dd></div>';
+      }).join('');
+    });
   }
 
   /* ---------- start page, log, tallies ---------- */
@@ -1150,7 +1160,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       syncShared(id);
       renderAll(); return;
     }
-    if (act === 'add-method') { form = { kind:'method', id:null, vals:{} }; renderMethods(); const f = $('g-term'); if (f) f.focus(); return; }
+    if (act === 'add-method') { form = { kind:'method', id:null, vals:{ kind:b.dataset.kind } }; renderMethods(); const f = $('g-term'); if (f) f.focus(); return; }
     if (act === 'edit-method') { const m = METHODS.find(x => x.id === id); if (!m) return; form = { kind:'method', id:id, vals:Object.assign({}, m) }; renderMethods(); return; }
     if (act === 'del-method') {
       if (confirmDel !== id) { confirmDel = id; renderMethods(); return; }
@@ -1208,7 +1218,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       if (!term) { say('A method needs a name.'); return; }
       const id = form.id || ('m' + Date.now().toString(36));
       const old = METHODS.find(x => x.id === id);
-      const row = { id:id, order: old ? old.order : Date.now(), term:term, def:def };
+      const row = { id:id, order: old ? old.order : Date.now(), term:term, def:def, kind:$('g-kind').value };
       if (old) METHODS[METHODS.indexOf(old)] = row; else METHODS.push(row);
       write(() => db.doc('methods/' + id).set(row));
     }
@@ -1221,7 +1231,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   $('home-topics').addEventListener('click', e => { const a = e.target.closest('a[data-topic]'); if (a) { filter = a.dataset.topic; renderPapers(); } });
 
   /* ---------- one page at a time, chosen by the address bar ---------- */
-  const titles = { home:'Bruce Levent', papers:'Papers', methods:'Methods', log:'Reading log', about:'Background' };
+  const titles = { home:'Bruce Levent', papers:'Papers', methods:'Methods and techniques', log:'Reading log', about:'Background' };
   function show(){
     const want = location.hash.replace('#', '');
     const view = VIEWS.includes(want) ? want : 'home';
