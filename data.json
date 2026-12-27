@@ -217,7 +217,12 @@
        "a": 1236,
        "b": 1246,
        "n": "Animals which regulate their own body heat around a set point",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -326,
+        "dy": 51
+       }
       },
       {
        "a": 1341,
