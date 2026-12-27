@@ -53,6 +53,11 @@
       "q": "induce arousal by delaying transitions into sleep",
       "n": "Shows alertness",
       "c": 0
+     },
+     {
+      "q": "increased yawning in males at night and dawn associated with less sleep, whereas females displayed more robust social yawning",
+      "n": "",
+      "c": 0
      }
     ]
    },
@@ -103,6 +108,12 @@
        "a": 851,
        "b": 900,
        "n": "Shows alertness",
+       "c": 0
+      },
+      {
+       "a": 1048,
+       "b": 1173,
+       "n": "",
        "c": 0
       }
      ],
