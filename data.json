@@ -310,6 +310,11 @@
       "c": 2
      },
      {
+      "q": "alculated the amount of time between each yawn and the next closest behavioural transition to rest",
+      "n": "",
+      "c": 2
+     },
+     {
       "q": "less likely to occur within 30 seconds",
       "n": "If a yawn boosts arousal then the fish should stay awake.",
       "c": 1
@@ -1114,6 +1119,12 @@
         "dx": -271,
         "dy": -152
        }
+      },
+      {
+       "a": 900,
+       "b": 998,
+       "n": "",
+       "c": 2
       },
       {
        "a": 1265,
