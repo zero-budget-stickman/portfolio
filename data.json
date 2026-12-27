@@ -87,6 +87,11 @@
       "q": "endotherms",
       "n": "Animals which regulate their own body heat around a set point",
       "c": 3
+     },
+     {
+      "q": "ectoderms",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -181,6 +186,12 @@
        "a": 1236,
        "b": 1246,
        "n": "Animals which regulate their own body heat around a set point",
+       "c": 3
+      },
+      {
+       "a": 1341,
+       "b": 1350,
+       "n": "",
        "c": 3
       }
      ],
