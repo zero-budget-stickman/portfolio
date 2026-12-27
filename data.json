@@ -282,7 +282,12 @@
        "a": 2590,
        "b": 2677,
        "n": "Yawn more prominent in canine size dimorphism linking to predatorial fight off through threat display",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -269,
+        "dy": 22
+       }
       }
      ],
      "imgs": []
