@@ -85,7 +85,7 @@
      },
      {
       "q": "before or after a behavioural state change",
-      "n": "Important information, yawning occurs specifically when going from a state of consciousness to unconsciousness vise versa",
+      "n": "Important information, yawning occurs specifically when going from a state of consciousness to unconsciousn",
       "c": 3
      },
      {
@@ -194,7 +194,12 @@
        "a": 827,
        "b": 844,
        "n": "24 hour circadian rhythm",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -276,
+        "dy": -178
+       }
       },
       {
        "a": 908,
@@ -205,7 +210,7 @@
       {
        "a": 1093,
        "b": 1135,
-       "n": "Important information, yawning occurs specifically when going from a state of consciousness to unconsciousness vise versa",
+       "n": "Important information, yawning occurs specifically when going from a state of consciousness to unconsciousn",
        "c": 3,
        "pos": {
         "side": "l",
