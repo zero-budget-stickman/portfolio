@@ -194,7 +194,7 @@
     "Methods › Statistics and reproducibility": [
      {
       "q": "Paired t-tests",
-      "n": "",
+      "n": "Test vs. Control",
       "c": 3
      }
     ]
@@ -539,7 +539,7 @@
       {
        "a": 43,
        "b": 58,
-       "n": "",
+       "n": "Test vs. Control",
        "c": 3
       }
      ],
