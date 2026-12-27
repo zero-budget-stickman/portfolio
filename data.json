@@ -505,6 +505,13 @@
    "term": "Gel electrophoresis",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cil1b": {
+   "id": "mmy6cil1b",
+   "order": 1798406029055,
+   "term": "Western blotting",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
