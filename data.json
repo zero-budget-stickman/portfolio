@@ -112,6 +112,11 @@
       "q": "sexual dimorphism is characterized by canine size",
       "n": "Canine size dimorphic characteristic goes hand in hand with yawn frequency?",
       "c": 2
+     },
+     {
+      "q": "aggressive or threat display, for dominant males to display their canines or mouth size",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -272,6 +277,12 @@
         "dx": -279,
         "dy": 11
        }
+      },
+      {
+       "a": 2590,
+       "b": 2677,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": []
