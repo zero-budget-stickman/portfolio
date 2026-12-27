@@ -122,6 +122,11 @@
       "q": "intra-species pairs",
       "n": "Yawning doesn't stay limited within species",
       "c": 1
+     },
+     {
+      "q": "contagious aspect of yawning emerged recently in species with complex social hierarchies",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -304,6 +309,12 @@
         "dx": -273,
         "dy": -65
        }
+      },
+      {
+       "a": 3866,
+       "b": 3954,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": []
