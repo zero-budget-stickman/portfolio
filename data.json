@@ -311,7 +311,7 @@
      },
      {
       "q": "alculated the amount of time between each yawn and the next closest behavioural transition to rest",
-      "n": "",
+      "n": "Control: moment with no yawn",
       "c": 2
      },
      {
@@ -1123,7 +1123,7 @@
       {
        "a": 900,
        "b": 998,
-       "n": "",
+       "n": "Control: moment with no yawn",
        "c": 2
       },
       {
