@@ -48,11 +48,6 @@
       "q": "sexual dimorphisms",
       "n": "Trait differing between different sexes of the same species beyond primary sex organs, can be behavior or physical.",
       "c": 2
-     },
-     {
-      "q": "frican cichlid, Boulengerochromis microlepis",
-      "n": "Type of fish",
-      "c": 1
      }
     ]
    },
@@ -98,12 +93,6 @@
        "b": 421,
        "n": "Trait differing between different sexes of the same species beyond primary sex organs, can be behavior or physical.",
        "c": 2
-      },
-      {
-       "a": 555,
-       "b": 599,
-       "n": "Type of fish",
-       "c": 1
       }
      ],
      "imgs": []
