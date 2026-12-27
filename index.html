@@ -211,6 +211,9 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .field.next dt{color:var(--mark)}
 .scan{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule);font-size:13px;font-family:Archivo,sans-serif}
 .scan a{color:var(--deep)}
+.done{display:flex;width:max-content;align-items:center;gap:8px;margin:0 0 12px;font:600 13px Archivo,sans-serif;color:var(--soft)}
+.done input{width:20px;height:20px;margin:0;accent-color:var(--deep)}
+.done.on{color:var(--deep)}
 </style>
 <section class="view" id="papers">
   <h2 class="vhead">Papers</h2>
@@ -724,7 +727,10 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const when = p.dateRead ? ' · read ' + esc(p.dateRead) : ' · <span class="todo">not read yet</span>';
     const tools = editing ? '<div class="tools"><button type="button" data-act="edit-paper" data-id="' + esc(p.id) + '">Edit</button>' +
       '<button type="button" data-act="del-paper" data-id="' + esc(p.id) + '">' + (confirmDel === p.id ? 'Delete for good?' : 'Delete') + '</button></div>' : '';
-    return '<article class="paper">' + tools +
+    const done = editing
+      ? '<label class="done' + (p.done ? ' on' : '') + '"><input type="checkbox" class="donetick" data-id="' + esc(p.id) + '"' + (p.done ? ' checked' : '') + '> ' + (p.done ? 'Completed' : 'Mark as completed') + '</label>'
+      : (p.done ? '<p class="done on">✓ Completed</p>' : '');
+    return '<article class="paper">' + done + tools +
       '<h4>' + esc(p.title) + '</h4>' +
       '<p class="cite">' + cite + link + when + '</p>' +
       (editing && owner ? mineHTML(p) : visitorCopy(p)) +
@@ -1045,6 +1051,11 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const sec = secOf(el.dataset.id, curSec(el.dataset.id));
       const m = sec.marks[Number(el.dataset.i)]; if (!m) return;
       m.n = el.value.trim(); saveText(el.dataset.id);
+    } else if (el.classList.contains('donetick')) {
+      const p = PAPERS.find(x => x.id === el.dataset.id); if (!p) return;
+      p.done = el.checked;
+      const row = Object.assign({}, p);
+      write(() => db.doc('papers/' + p.id).set(row)); renderPapers();
     } else if (el.classList.contains('secsum')) {
       const p = PAPERS.find(x => x.id === el.dataset.id); if (!p) return;
       p.sec = Object.assign({}, p.sec || {}); p.sec[el.dataset.sec] = el.value.trim();
@@ -1210,6 +1221,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       if (old && old.secNames) row.secNames = old.secNames.slice();
       if (old && old.notes) row.notes = old.notes;
       if (old && old.share) row.share = true;
+      if (old && old.done) row.done = true;
       if (old && old.licence) row.licence = old.licence;
       if (old) PAPERS[PAPERS.indexOf(old)] = row; else PAPERS.push(row);
       write(() => Promise.all([db.doc('papers/' + id).set(row), newTopics && db.doc('site/topics').set({ list:newTopics })]));
