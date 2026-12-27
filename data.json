@@ -269,6 +269,11 @@
       "q": "2917 yawns were observed over a 48 hour (h)",
       "n": "Strong dataset but very weak sample size, lacks significance,",
       "c": 1
+     },
+     {
+      "q": "P = 0.20",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -777,6 +782,12 @@
        "b": 1149,
        "n": "Strong dataset but very weak sample size, lacks significance,",
        "c": 1
+      },
+      {
+       "a": 1348,
+       "b": 1356,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": [
