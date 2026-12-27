@@ -645,7 +645,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     if (!p.share || !SHARED[p.id]) return secPublic(p);
     const view = opened[p.id] ? viewHTML(p) : '';
     return '<p><button type="button" class="chip openview" data-act="open-view" data-id="' + esc(p.id) + '" aria-expanded="' + !!opened[p.id] + '">' +
-      (opened[p.id] ? 'Close my annotated copy' : 'Open my annotated copy') + '</button></p>' + (view || secPublic(p));
+      (opened[p.id] ? 'Close my annotated copy' : 'Open my annotated copy') + '</button></p>' + view;
   }
 
   // the owner's working copy: paper text by section, highlights with notes, a summary per section
