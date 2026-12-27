@@ -183,6 +183,11 @@
       "q": "A yawn was defined as when the fish opened their mouth, stretched their jaw fully (the widest point of the yawn), then closed their mouth (Fig. 1a)",
       "n": "How can the yawn be truly told apart? Only by opening at the widest? Fish could just be stretching mouth or scaring off predators. What was the antecedence of the fish prior to the yawn and what was the consequence of this?",
       "c": 2
+     },
+     {
+      "q": "Rest was defined as less than 5% movement less than 15 mm/sec in a rolling 60 second window31. Any yawn occurring while the fish was defined as resting was excluded.",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -472,6 +477,12 @@
        "b": 236,
        "n": "How can the yawn be truly told apart? Only by opening at the widest? Fish could just be stretching mouth or scaring off predators. What was the antecedence of the fish prior to the yawn and what was the consequence of this?",
        "c": 2
+      },
+      {
+       "a": 591,
+       "b": 756,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": []
