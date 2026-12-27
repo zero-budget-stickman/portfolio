@@ -298,7 +298,12 @@
        "a": 3009,
        "b": 3028,
        "n": "Yawning doesn't stay limited within species",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -273,
+        "dy": -65
+       }
       }
      ],
      "imgs": []
