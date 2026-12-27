@@ -274,6 +274,11 @@
       "q": "P = 0.20",
       "n": "Well above 0.05 so not statistically significant",
       "c": 2
+     },
+     {
+      "q": "P = 0.67",
+      "n": "Well above 0.05 so not statistically significant",
+      "c": 2
      }
     ]
    },
@@ -788,6 +793,17 @@
        "b": 1356,
        "n": "Well above 0.05 so not statistically significant",
        "c": 2
+      },
+      {
+       "a": 1371,
+       "b": 1379,
+       "n": "Well above 0.05 so not statistically significant",
+       "c": 2,
+       "pos": {
+        "side": "l",
+        "dx": -156,
+        "dy": 180
+       }
       }
      ],
      "imgs": [
