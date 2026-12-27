@@ -201,6 +201,11 @@
       "q": "unpaired t-tests",
       "n": "Males and females are different fish (fish must be measured twice).\nEach gets a test and results score",
       "c": 3
+     },
+     {
+      "q": "sleep-wake yawning proportions",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -557,6 +562,12 @@
         "dx": -244,
         "dy": -105
        }
+      },
+      {
+       "a": 225,
+       "b": 255,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": []
