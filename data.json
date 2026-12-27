@@ -158,7 +158,7 @@
      },
      {
       "q": "consistent with that of the home tanks",
-      "n": "",
+      "n": "To show natural conditions",
       "c": 3
      }
     ]
@@ -410,8 +410,13 @@
       {
        "a": 878,
        "b": 916,
-       "n": "",
-       "c": 3
+       "n": "To show natural conditions",
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -253,
+        "dy": -165
+       }
       }
      ],
      "imgs": []
