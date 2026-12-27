@@ -498,6 +498,13 @@
    "term": "PCR and qPCR",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cigxm": {
+   "id": "mmy6cigxm",
+   "order": 1798406023738,
+   "term": "Gel electrophoresis",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
