@@ -315,6 +315,11 @@
       "c": 2
      },
      {
+      "q": "delayed following a yawn.",
+      "n": "",
+      "c": 3
+     },
+     {
       "q": "less likely to occur within 30 seconds",
       "n": "If a yawn boosts arousal then the fish should stay awake.",
       "c": 1
@@ -1125,6 +1130,12 @@
        "b": 998,
        "n": "Control: moment with no yawn",
        "c": 2
+      },
+      {
+       "a": 1090,
+       "b": 1116,
+       "n": "",
+       "c": 3
       },
       {
        "a": 1265,
