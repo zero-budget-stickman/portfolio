@@ -229,7 +229,7 @@
      },
      {
       "q": "30 seconds of an observed neighbour yawn were compared between the yawns and matched controls",
-      "n": "",
+      "n": "If neighbors yawn more than normal then social yawning.",
       "c": 0
      }
     ]
@@ -631,7 +631,7 @@
       {
        "a": 2664,
        "b": 2757,
-       "n": "",
+       "n": "If neighbors yawn more than normal then social yawning.",
        "c": 0
       }
      ],
