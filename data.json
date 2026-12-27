@@ -153,7 +153,7 @@
     "Methods › Tracking of behaviour and yawning in cichlids": [
      {
       "q": "During recording, fish were housed in tanks with 24–25 °C water temperature, under 12 h of light, 12 h of darkness, with 30-min ramping light conditions at dawn (7am) and dusk (7pm)",
-      "n": "",
+      "n": "Gets rid of most confounding variables.",
       "c": 1
      }
     ]
@@ -394,7 +394,7 @@
       {
        "a": 247,
        "b": 428,
-       "n": "",
+       "n": "Gets rid of most confounding variables.",
        "c": 1
       }
      ],
