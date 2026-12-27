@@ -202,6 +202,12 @@
    "order": 1798403228184,
    "term": "Paired t-test",
    "def": ""
+  },
+  "mmy6aunob": {
+   "id": "mmy6aunob",
+   "order": 1798403233115,
+   "term": "Unpaired t-test",
+   "def": ""
   }
  },
  "site": {
