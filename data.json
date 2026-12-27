@@ -249,6 +249,11 @@
       "q": "meet the behavioural criteria for sleep",
       "n": "The usual checklist for sleep,\n- Fish is still in typical resting posture\n- Less responsive\n- Quickly reversible\n- Keep it awake makes up lost rest",
       "c": 2
+     },
+     {
+      "q": "opening their mouths fully and stretching their fins, analogous to yawn behaviours across animals, including human",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -728,6 +733,12 @@
         "dx": -222,
         "dy": -90
        }
+      },
+      {
+       "a": 479,
+       "b": 593,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": [
