@@ -206,6 +206,11 @@
       "q": "sleep-wake yawning proportions",
       "n": "T-test assumes",
       "c": 2
+     },
+     {
+      "q": "by the total number of hours spent in each phase",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -567,6 +572,12 @@
        "a": 225,
        "b": 255,
        "n": "T-test assumes",
+       "c": 2
+      },
+      {
+       "a": 486,
+       "b": 534,
+       "n": "",
        "c": 2
       }
      ],
