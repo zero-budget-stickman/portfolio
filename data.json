@@ -306,7 +306,7 @@
      },
      {
       "q": "adapted a method used in primate species",
-      "n": "Already a proven design, and likely less caveat since not species dependent but logic dependent.",
+      "n": "Already a proven design, and likely less caveat since not species dependent but logic dependent. Caveat is just timing window",
       "c": 2
      }
     ]
@@ -1097,7 +1097,7 @@
       {
        "a": 700,
        "b": 740,
-       "n": "Already a proven design, and likely less caveat since not species dependent but logic dependent.",
+       "n": "Already a proven design, and likely less caveat since not species dependent but logic dependent. Caveat is just timing window",
        "c": 2,
        "pos": {
         "side": "l",
