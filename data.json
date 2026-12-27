@@ -135,7 +135,12 @@
        "a": 344,
        "b": 373,
        "n": "Thought this contagion was more of a human effect not cross-animal behavior.",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -272,
+        "dy": 68
+       }
       },
       {
        "a": 403,
