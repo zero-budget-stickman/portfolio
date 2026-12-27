@@ -127,6 +127,11 @@
       "q": "contagious aspect of yawning emerged recently in species with complex social hierarchies",
       "n": "Interesting idea. Yawn contagion = social hierarchies and caveats",
       "c": 3
+     },
+     {
+      "q": "However, it is unclear when this behaviour evolved or if it is unique to social animals or specific clades",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -314,6 +319,12 @@
        "a": 3866,
        "b": 3954,
        "n": "Interesting idea. Yawn contagion = social hierarchies and caveats",
+       "c": 3
+      },
+      {
+       "a": 4044,
+       "b": 4150,
+       "n": "",
        "c": 3
       }
      ],
