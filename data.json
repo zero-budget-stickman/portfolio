@@ -1071,7 +1071,12 @@
        "a": 207,
        "b": 254,
        "n": "A yawn happens right after waking or right before sleep, arousal going out.",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -215,
+        "dy": -192
+       }
       }
      ],
      "imgs": [
