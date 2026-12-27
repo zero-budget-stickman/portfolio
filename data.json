@@ -204,7 +204,7 @@
      },
      {
       "q": "sleep-wake yawning proportions",
-      "n": "",
+      "n": "T-test assumes",
       "c": 2
      }
     ]
@@ -566,7 +566,7 @@
       {
        "a": 225,
        "b": 255,
-       "n": "",
+       "n": "T-test assumes",
        "c": 2
       }
      ],
