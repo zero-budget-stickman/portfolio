@@ -589,7 +589,12 @@
        "a": 1925,
        "b": 1963,
        "n": "Fish change constantly between active and rest.",
-       "c": 0
+       "c": 0,
+       "pos": {
+        "side": "l",
+        "dx": -234,
+        "dy": -72
+       }
       }
      ],
      "imgs": []
