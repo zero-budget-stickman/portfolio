@@ -512,6 +512,13 @@
    "term": "Western blotting",
    "def": "",
    "kind": "technique"
+  },
+  "mmy6cipbx": {
+   "id": "mmy6cipbx",
+   "order": 1798406034621,
+   "term": "ELISA",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
