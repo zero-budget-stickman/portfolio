@@ -208,6 +208,12 @@
    "order": 1798403233115,
    "term": "Unpaired t-test",
    "def": ""
+  },
+  "mmy6auzk4": {
+   "id": "mmy6auzk4",
+   "order": 1798403248516,
+   "term": "Shapiro Wilk test",
+   "def": ""
   }
  },
  "site": {
