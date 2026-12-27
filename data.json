@@ -199,7 +199,7 @@
      },
      {
       "q": "unpaired t-tests",
-      "n": "Males and females are different fish",
+      "n": "Males and females are different fish (fish must be measured twice).\nEach gets a test and results score",
       "c": 3
      }
     ]
@@ -550,7 +550,7 @@
       {
        "a": 121,
        "b": 137,
-       "n": "Males and females are different fish",
+       "n": "Males and females are different fish (fish must be measured twice).\nEach gets a test and results score",
        "c": 3,
        "pos": {
         "side": "l",
