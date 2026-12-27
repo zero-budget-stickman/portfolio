@@ -1055,7 +1055,12 @@
        "a": 128,
        "b": 137,
        "n": "Active by day therefore dawn and night is rest time, so more yawns when known to rest.",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "r",
+        "dx": 88,
+        "dy": -128
+       }
       }
      ],
      "imgs": [
