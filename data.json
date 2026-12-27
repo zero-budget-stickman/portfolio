@@ -368,7 +368,12 @@
        "a": 4942,
        "b": 5302,
        "n": "- Evidence supporting hypotheses\n- Speculation on roles from evident data supporting hypotheses",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -288,
+        "dy": -174
+       }
       }
      ],
      "imgs": []
