@@ -266,7 +266,12 @@
        "a": 2105,
        "b": 2154,
        "n": "Canine size dimorphic characteristic goes hand in hand with yawn frequency?",
-       "c": 2
+       "c": 2,
+       "pos": {
+        "side": "l",
+        "dx": -279,
+        "dy": 11
+       }
       }
      ],
      "imgs": []
