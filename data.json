@@ -491,6 +491,13 @@
    "order": 1798405796246,
    "term": "Mann-Whitney U test",
    "def": ""
+  },
+  "mmy6cicjd": {
+   "id": "mmy6cicjd",
+   "order": 1798406018041,
+   "term": "PCR and qPCR",
+   "def": "",
+   "kind": "technique"
   }
  },
  "site": {
