@@ -287,6 +287,13 @@
       "n": "Males yawn more females stay steady, although tests only between each sex not the sexes tested against each other, dimorphism claim is not firmly shown, although male pattern is significant.",
       "c": 1
      }
+    ],
+    "Results › Yawns delay transitions from wake to sleep in cichlids": [
+     {
+      "q": "diurnally",
+      "n": "",
+      "c": 1
+     }
     ]
    },
    "share": true,
@@ -1043,7 +1050,14 @@
      "name": "Results › Yawns delay transitions from wake to sleep in cichlids",
      "title": "Yawns delay transitions from wake to sleep in cichlids",
      "text": "The occurrence of yawns in male B. microlepis showed clear circadian differences, with more yawns at night and dawn, when these diurnally active fish are known to rest31. Yawns have previously been linked to state transitions in mammals, birds, and fish1–9. Yawns may occur more often after waking up, or just before falling asleep, and in both cases are associated with increasing arousal. This led us to explore whether yawns were associated with state transitions in B. microlepis. To test this we compared the timing of behavioural transitions to the occurrence of each of the yawns in both female and male fish. To determine whether yawns occur more frequently around behavioural transitions we adapted a method used in primate species4. Specifically, for each yawn, we identified a matched time point one day after to be used as a time-matched control (MC) absent of yawning (“non-yawns”). We calculated the amount of time between each yawn and the next closest behavioural transition to rest. We hypothesized that if yawns function to stimulate arousal, transitions to rest should be delayed following a yawn. Our results suggest that yawns can stimulate arousal in male B. microlepis only. We see that state changes from active to rest (going to sleep) are less likely to occur within 30 seconds of a yawn at night compared to time matched controls (Fig. 3a; P = 0.043). This was only observed in males at night, not during the day, dawn, or dusk, or at any time in females (Fig. S1). In line with this, we observe that behavioural transitions are significantly delayed relative to yawns at night compared to females, whose yawns are on average ∼80 seconds closer in time to transitions (Fig. 3b; P = 5.49e-28). Because yawn frequency and timing were associated with inducing arousal in males, we next sought to determine if there was any difference in the timing or total amount of sleep between males and females. To test this we disaggregated previously published31 data on sleep in these fish by sex. This analysis revealed that male B. microlepis slept significantly less than female B. microlepis, which was driven by significantly less sleep specifically during the night and dawn in males (Fig. 3c; PNight = 0.016, PDawn = 0.02). We also observe strong (R > 0.85; not significant) positive correlations between the number of yawns per individual and total sleep in males across time, whereas we see weaker negative correlations in females, except at night (Fig. S2). At night, females show a strong negative correlation between number of yawns and total sleep (R = -0.97, P = 0.029). In males, we see a significant positive association between number of yawns and body size (R = 1.00, P = 0.0045) (Fig. 3d). During the dawn, we also see that the duration of male yawns is significantly positively correlated with the time of the next transition from active to rest (R = 0.40, P = 0.004) and significantly negatively correlated with y-position (R = -0.31, P = 0.027), but this was not seen for female yawns (Fig. 3e; PMale = 0.004, PFemale = 0.98). This result is consistent with longer yawns being associated with dissipating more sleep pressure, or inducing more arousal, than shorter yawns. Overall, our results suggest that sexually dimorphic differences in yawns and behavioural transitions are associated with differences in sleep between male and female cichlid fish.",
-     "marks": [],
+     "marks": [
+      {
+       "a": 128,
+       "b": 137,
+       "n": "",
+       "c": 1
+      }
+     ],
      "imgs": [
       {
        "f": "pmy516fla-my526dul.jpg",
