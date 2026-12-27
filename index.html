@@ -182,6 +182,15 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 #hlbar button.subbtn{width:auto;height:24px;border-radius:12px;background:#fff;color:#121A24;font:600 12px Archivo,sans-serif;padding:0 10px}
 .sectitle{width:100%;font:600 18px Archivo,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:7px 10px;margin:0 0 12px}
 .subtitle{font:600 18px Archivo,sans-serif;margin:0 0 10px}
+.bubble.moved{right:auto;width:210px;z-index:4}
+.bubble .grip{font:500 11px Archivo,sans-serif;color:var(--soft);cursor:grab;touch-action:none;user-select:none;padding:0 0 4px}
+.bubble .grip:active{cursor:grabbing}
+.bubble .snap{display:none;margin-left:10px}
+.bubble.moved .snap{display:inline}
+@media(max-width:520px){.bubble .grip,.bubble .snap{display:none}.bubble.moved{width:auto}}
+.bubble .dots{display:flex;gap:7px;padding:6px 0 0}
+.bubble .dots button.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--card);background:var(--hl);padding:0;box-shadow:0 0 0 1px var(--rule);cursor:pointer}
+.bubble .dots button.dot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .filters button{font:500 13px Archivo,sans-serif;color:var(--soft);background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;cursor:pointer}
 .filters button:hover{color:var(--ink)}
 .filters button[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
@@ -564,6 +573,15 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     }).catch(() => say('That image could not be added.'));
   }
 
+  // where a note box was dragged to: beside the left or right edge of the text, level with its highlight
+  function cleanMark(m){
+    const o = { a:m.a, b:m.b, n:m.n || '', c:m.c || 0 };
+    if (m.pos) o.pos = { side:m.pos.side === 'l' ? 'l' : 'r', dx:Math.round(m.pos.dx) || 0, dy:Math.round(m.pos.dy) || 0 };
+    return o;
+  }
+  const posAttr = m => m.pos ? ' data-side="' + (m.pos.side === 'l' ? 'l' : 'r') + '" data-dx="' + Number(m.pos.dx) + '" data-dy="' + Number(m.pos.dy) + '"' : '';
+  const GRIP = '<div class="grip" title="Drag to move this note">⠿ move</div>';
+
   function marksHTML(sec){
     const text = sec.text || ''; let out = '', at = 0;
     sec.marks.forEach(function(m, i){
@@ -591,7 +609,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     }
     const t = TEXTS[id] || { sections:{} };
     const sections = namesOf(id).filter(n => t.sections[n] && (t.sections[n].text || t.sections[n].title || (t.sections[n].imgs || []).length)).map(n => ({
-      name:n, title:t.sections[n].title || '', text:t.sections[n].text, marks:t.sections[n].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
+      name:n, title:t.sections[n].title || '', text:t.sections[n].text, marks:t.sections[n].marks.map(cleanMark),
       imgs:(t.sections[n].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
     const now = [].concat(...sections.map(s => s.imgs.map(g => g.f)));
     const doc = SHARED[id] = { id:id, sections:sections };
@@ -615,7 +633,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const parts = names.filter(n => n.indexOf(parent + PART) === 0).map(n => chip(n, shortName(n), n === name)).join('');
     const figs = sec.imgs.map(g => '<figure class="fig"><img src="pubimg/' + encodeURIComponent(g.f) + '" alt="' + esc(g.cap || 'Figure') + '">' +
       (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '') + '</figure>').join('');
-    const bubbles = sec.marks.map((m, i) => m.n && m.c !== 4 ? '<div class="bubble c' + (Number(m.c) || 0) + '" data-i="' + i + '"><p>' + esc(m.n) + '</p></div>' : '').join('');
+    const bubbles = sec.marks.map((m, i) => m.n && m.c !== 4 ? '<div class="bubble c' + (Number(m.c) || 0) + '" data-i="' + i + '"' + posAttr(m) + '><p>' + esc(m.n) + '</p></div>' : '').join('');
     const link = safeUrl(p.url);
     const credit = '<p class="credit">Paper text, figures and figure captions by ' + esc(p.authors || 'the authors') + (link ? ', <a href="' + esc(link) + '">original here</a>' : '') +
       (p.licence ? ', licensed ' + (/^cc[ -]?by[ -]?4(\.0)?$/i.test(p.licence.trim()) ? '<a href="https://creativecommons.org/licenses/by/4.0/">' + esc(p.licence) + '</a>' : esc(p.licence)) : '') + '. Highlights, notes and summaries are mine.</p>';
@@ -660,9 +678,11 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     } else {
       const bubbles = sec.marks.map(function(m, i){
         if (m.c === 4) return '';
-        return '<div class="bubble c' + (m.c || 0) + '" data-i="' + i + '">' +
+        return '<div class="bubble c' + (m.c || 0) + '" data-i="' + i + '" data-id="' + id + '"' + posAttr(m) + '>' + GRIP +
           '<textarea class="note" rows="2" aria-label="Note on this highlight" placeholder="Your note" data-id="' + id + '" data-i="' + i + '">' + esc(m.n || '') + '</textarea>' +
-          '<button type="button" data-act="unmark" data-id="' + id + '" data-i="' + i + '">Remove</button></div>';
+          '<div class="dots" role="group" aria-label="Change colour">' + [0, 1, 2, 3].map(c => '<button type="button" class="dot c' + c + '" data-act="recolor" data-id="' + id + '" data-i="' + i + '" data-c="' + c + '" aria-label="' + ['Yellow', 'Green', 'Blue', 'Pink'][c] + '" aria-pressed="' + ((m.c || 0) === c) + '"></button>').join('') + '</div>' +
+          '<button type="button" data-act="unmark" data-id="' + id + '" data-i="' + i + '">Remove</button>' +
+          '<button type="button" class="snap" data-act="snap" data-id="' + id + '" data-i="' + i + '">Snap back</button></div>';
       }).join('');
       body = '<div class="formrow top"><span class="mine-hint">Select text to highlight it, or press Subtitle to turn it into a heading. Click a heading to undo it.</span>' +
         '<button type="button" data-act="replace-text" data-id="' + id + '">Replace text</button></div>' +
@@ -782,31 +802,89 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const text = cols.querySelector('.mine-text'), rail = cols.querySelector('.rail'), svg = cols.querySelector('svg.links');
       const stacked = getComputedStyle(cols.querySelector('.bubble') || rail).position === 'static';
       if (svg) svg.innerHTML = '';
-      if (stacked) { cols.style.minHeight = ''; rail.querySelectorAll('.bubble').forEach(b => b.style.top = ''); return; }
-      const base = cols.getBoundingClientRect();
-      let floor = 0, lines = '';
+      if (stacked) { cols.style.minHeight = ''; rail.querySelectorAll('.bubble').forEach(b => { b.style.top = b.style.left = ''; b.classList.remove('moved'); }); return; }
+      const base = cols.getBoundingClientRect(), tr = text.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+      const tl = tr.left - base.left, tright = tr.right - base.left;
+      const railX = rr.left - base.left, railY = rr.top - base.top;
+      let floor = 0, low = 0, lines = '';
       rail.querySelectorAll('.bubble').forEach(function(b){
         const m = text.querySelector('mark[data-i="' + b.dataset.i + '"]');
         const rects = m ? m.getClientRects() : [];
         const last = rects.length ? rects[rects.length - 1] : null;
-        const want = last ? last.top - base.top - 14 : 0;
-        const top = Math.max(want, floor, 0);
-        b.style.top = top + 'px'; floor = top + b.offsetHeight + 8;
-        if (last) {
-          const br = b.getBoundingClientRect();
-          // run under the highlighted line, in the gap between lines, then curve out to the bubble
-          const tr = text.getBoundingClientRect();
-          const x1 = last.right - base.left, y1 = last.bottom - base.top + 2;
-          const xe = tr.right - base.left - 4;
-          const x2 = br.left - base.left, y2 = br.top - base.top + 18, mid = (xe + x2) / 2;
-          const col = HL[Number((b.className.match(/c(\d)/) || [0, 0])[1])] || HL[0];
-          lines += '<path stroke="' + col + '" d="M' + (last.left - base.left) + ' ' + y1 + ' H ' + xe + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + y2 + ', ' + x2 + ' ' + y2 + '"/>';
+        const lineTop = last ? last.top - base.top : 0;
+        const moved = b.dataset.side !== undefined;
+        b.classList.toggle('moved', moved);
+        let top;
+        if (moved) {
+          let x = (b.dataset.side === 'l' ? tl : tright) + Number(b.dataset.dx);
+          // never off the edge of the window
+          x = Math.max(6 - base.left, Math.min(x, document.documentElement.clientWidth - b.offsetWidth - 6 - base.left));
+          top = lineTop + Number(b.dataset.dy);
+          b.style.left = (x - railX) + 'px';
+        } else {
+          b.style.left = '';
+          top = Math.max(lineTop - 14, floor, 0); floor = top + b.offsetHeight + 8;
         }
+        b.style.top = (top - railY) + 'px';
+        low = Math.max(low, top + b.offsetHeight + 8);
+        if (!last) return;
+        const br = b.getBoundingClientRect();
+        const bl = br.left - base.left, brt = br.right - base.left, by = br.top - base.top + 18;
+        const y1 = last.bottom - base.top + 2;
+        const col = HL[Number((b.className.match(/c(\d)/) || [0, 0])[1])] || HL[0];
+        let d;
+        if (bl >= tright - 20) {            // right of the text: run under the line, then curve out
+          const xe = tright - 4, mid = (xe + bl) / 2;
+          d = 'M' + (last.left - base.left) + ' ' + y1 + ' H ' + xe + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + by + ', ' + bl + ' ' + by;
+        } else if (brt <= tl + 20) {        // left of the text: the same, the other way
+          const xe = tl + 4, mid = (xe + brt) / 2;
+          d = 'M' + (last.right - base.left) + ' ' + y1 + ' H ' + xe + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + by + ', ' + brt + ' ' + by;
+        } else {                            // over or under the text: go straight to the box
+          const x1 = (last.left + last.right) / 2 - base.left, x2 = (bl + brt) / 2;
+          const y2 = br.top - base.top > y1 ? br.top - base.top : br.bottom - base.top, mid = (y1 + y2) / 2;
+          d = 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + mid + ', ' + x2 + ' ' + mid + ', ' + x2 + ' ' + y2;
+        }
+        lines += '<path stroke="' + col + '" d="' + d + '"/>';
       });
-      cols.style.minHeight = floor + 'px';
+      cols.style.minHeight = low + 'px';
       if (svg) svg.innerHTML = lines;
     });
   }
+
+  // drag a note box anywhere by its handle
+  let drag = null;
+  document.addEventListener('pointerdown', function(e){
+    const grip = e.target.closest && e.target.closest('.grip');
+    if (!grip || !owner || !editing || e.button > 0) return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.classList.contains('note')) document.activeElement.blur();
+    const b = grip.parentNode, r = b.getBoundingClientRect();
+    drag = { b:b, ox:e.clientX - r.left, oy:e.clientY - r.top, moved:false };
+    grip.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    const b = drag.b, cols = b.closest('.mine-cols'), text = cols.querySelector('.mine-text');
+    const tr = text.getBoundingClientRect();
+    const m = text.querySelector('mark[data-i="' + b.dataset.i + '"]');
+    const rects = m ? m.getClientRects() : [];
+    const lineTop = rects.length ? rects[rects.length - 1].top : tr.top;
+    const x = e.clientX - drag.ox, side = x + b.offsetWidth / 2 < tr.left + tr.width / 2 ? 'l' : 'r';
+    b.dataset.side = side;
+    b.dataset.dx = Math.round(x - (side === 'l' ? tr.left : tr.right));
+    b.dataset.dy = Math.round(e.clientY - drag.oy - lineTop);
+    drag.moved = true;
+    placeBubbles();
+  });
+  function drop(){
+    if (!drag) return;
+    const b = drag.b, moved = drag.moved; drag = null;
+    if (!moved) return;
+    const id = b.dataset.id, mk = secOf(id, curSec(id)).marks[Number(b.dataset.i)];
+    if (mk) { mk.pos = { side:b.dataset.side, dx:Number(b.dataset.dx), dy:Number(b.dataset.dy) }; saveText(id); }
+  }
+  document.addEventListener('pointerup', drop);
+  document.addEventListener('pointercancel', drop);
   addEventListener('resize', placeBubbles);
   document.addEventListener('load', e => { if (e.target.tagName === 'IMG') placeBubbles(); }, true);
 
@@ -909,7 +987,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   function saveText(id){
     const t = TEXTS[id] || { sections:{} };
     const sections = namesOf(id).filter(s => t.sections[s] && (t.sections[s].text || t.sections[s].title || (t.sections[s].imgs || []).length)).map(s => ({
-      name: s, title: t.sections[s].title || '', text: t.sections[s].text, marks: t.sections[s].marks.map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })),
+      name: s, title: t.sections[s].title || '', text: t.sections[s].text, marks: t.sections[s].marks.map(cleanMark),
       imgs: (t.sections[s].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
     // what visitors see: each highlighted passage with its note, never the whole text
     const p = PAPERS.find(x => x.id === id);
@@ -930,6 +1008,12 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
     syncShared(id);
   }
+  // keep a note as it is typed, so redrawing the page never blanks it
+  document.addEventListener('input', function(e){
+    const el = e.target; if (!db || !owner || !el.classList || !el.classList.contains('note')) return;
+    const m = secOf(el.dataset.id, curSec(el.dataset.id)).marks[Number(el.dataset.i)];
+    if (m) m.n = el.value;
+  });
   document.addEventListener('change', function(e){
     if (e.target.id === 'f-topic') { $('f-newwrap').hidden = e.target.value !== '__new'; return; }
     const el = e.target; if (!db || !owner || !el.dataset) return;
@@ -1018,6 +1102,22 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const sec = secOf(id, curSec(id)), v = ($('paste-' + id) || {}).value || '';
       if (v !== sec.text) { sec.text = v; sec.marks = []; saveText(id); }
       pasting = null; renderPapers(); return;
+    }
+    if (act === 'snap') {
+      const mk = secOf(id, curSec(id)).marks[Number(b.dataset.i)], box = b.closest('.bubble');
+      if (mk) delete mk.pos;
+      delete box.dataset.side; delete box.dataset.dx; delete box.dataset.dy;
+      saveText(id); placeBubbles(); return;
+    }
+    if (act === 'recolor') {
+      const c = Number(b.dataset.c), i = Number(b.dataset.i), mk = secOf(id, curSec(id)).marks[i];
+      if (!mk) return;
+      mk.c = c; saveText(id);
+      const box = b.closest('.bubble'), hi = b.closest('.mine').querySelector('.mine-text mark[data-i="' + i + '"]');
+      box.classList.remove('c0', 'c1', 'c2', 'c3'); box.classList.add('c' + c);
+      if (hi) hi.className = 'c' + c;
+      box.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', Number(d.dataset.c) === c));
+      placeBubbles(); return;
     }
     if (act === 'unmark') {
       const sec = secOf(id, curSec(id));
@@ -1160,7 +1260,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         const t = x.data(); if (!t || !t.id) return;
         const sections = {};
         (t.sections || []).forEach(function(s){
-          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(m => ({ a:m.a, b:m.b, n:m.n || '', c:m.c || 0 })), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })), title: s.title || '' };
+          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(cleanMark), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })), title: s.title || '' };
         });
         TEXTS[t.id] = { sections: sections };
       });
