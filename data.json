@@ -264,6 +264,11 @@
       "q": "First, we examine if there are differences in the frequency, timing, or functions of yawns between females and males. Second, we examine the roles of yawns in state transitions between active and inactive (sleep) states. Third, we test if yawns are contagious in cichlid fishes.",
       "n": "Three important ideas.",
       "c": 2
+     },
+     {
+      "q": "2917 yawns were observed over a 48 hour (h)",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -766,6 +771,12 @@
        "b": 1093,
        "n": "Three important ideas.",
        "c": 2
+      },
+      {
+       "a": 1106,
+       "b": 1149,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": [
