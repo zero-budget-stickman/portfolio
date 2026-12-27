@@ -102,6 +102,11 @@
       "q": "impacting transitions between sleep and wake states in all species.",
       "n": "Sets up paper for direct effects of yawns in all species",
       "c": 2
+     },
+     {
+      "q": "the observation that males of highly dimorphic primate species tend to yawn more than females",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -245,6 +250,12 @@
        "b": 1660,
        "n": "Sets up paper for direct effects of yawns in all species",
        "c": 2
+      },
+      {
+       "a": 1773,
+       "b": 1866,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": []
