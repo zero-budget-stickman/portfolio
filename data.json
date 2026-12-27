@@ -796,7 +796,7 @@
    "id": "pmy6cwadb",
    "order": 1798406668415,
    "topic": "t-hypoxia",
-   "title": "Increased GABAA receptor open probability: Adaptive mechanisms to cope with anoxia in the painted turtle",
+   "title": "Increased GABA&lt;sub&gt;A&lt;/sub&gt; receptor open probability: Adaptive mechanisms to cope with anoxia in the painted turtle",
    "authors": "Haushe Suganthan, Han Le, Ahmed Elbassiouny, Anthony Rajkumar, Vineeth A Raveendran, Jessica C Pressey, Melanie A Woodin, Belinda S W Chang, Leslie T Buck",
    "venue": "Neuroscience, 2025",
    "url": "https://doi.org/10.1016/j.neuroscience.2025.05.032",
@@ -845,7 +845,7 @@
     "Supporting information"
    ],
    "notes": {},
-   "share": false,
+   "share": true,
    "licence": "CC BY 4.0"
   },
   "pmy6cwadd": {
