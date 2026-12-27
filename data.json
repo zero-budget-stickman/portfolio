@@ -218,6 +218,11 @@
       "c": 1
      },
      {
+      "q": "Only two yawns were observed at the same time of the time matched control",
+      "n": "",
+      "c": 3
+     },
+     {
       "q": "30 seconds of a behavioural transition",
       "n": "Fish change constantly between active and rest.",
       "c": 0
@@ -600,6 +605,12 @@
         "dx": -269,
         "dy": -213
        }
+      },
+      {
+       "a": 1689,
+       "b": 1762,
+       "n": "",
+       "c": 3
       },
       {
        "a": 1925,
