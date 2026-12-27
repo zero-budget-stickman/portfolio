@@ -65,12 +65,12 @@
     "Introduction": [
      {
       "q": "jawed fish 1",
-      "n": "Gnathostomes, learned in CSB325.",
+      "n": "Gnathostomes, learned in CSB325",
       "c": 3
      },
      {
       "q": "Many theories exist for yawning, including roles in the modulation of sleep/wake transitions and arousal, induction of social cohesion through contagious yawning, and contributions to sexual dimorphisms within species",
-      "n": "",
+      "n": "Rehighlighting mentioned hypotheses",
       "c": 0
      }
     ]
@@ -141,13 +141,13 @@
       {
        "a": 142,
        "b": 154,
-       "n": "Gnathostomes, learned in CSB325.",
+       "n": "Gnathostomes, learned in CSB325",
        "c": 3
       },
       {
        "a": 264,
        "b": 482,
-       "n": "",
+       "n": "Rehighlighting mentioned hypotheses",
        "c": 0
       }
      ],
