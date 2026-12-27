@@ -72,6 +72,11 @@
       "q": "Many theories exist for yawning, including roles in the modulation of sleep/wake transitions and arousal, induction of social cohesion through contagious yawning, and contributions to sexual dimorphisms within species",
       "n": "Re-highlighting mentioned hypotheses",
       "c": 0
+     },
+     {
+      "q": "sleep-wake cycle",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -149,6 +154,12 @@
        "b": 482,
        "n": "Re-highlighting mentioned hypotheses",
        "c": 0
+      },
+      {
+       "a": 827,
+       "b": 844,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": []
