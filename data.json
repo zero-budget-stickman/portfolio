@@ -722,7 +722,12 @@
        "a": 353,
        "b": 392,
        "n": "The usual checklist for sleep,\n- Fish is still in typical resting posture\n- Less responsive\n- Quickly reversible\n- Keep it awake makes up lost rest",
-       "c": 2
+       "c": 2,
+       "pos": {
+        "side": "l",
+        "dx": -222,
+        "dy": -90
+       }
       }
      ],
      "imgs": [
