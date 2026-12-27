@@ -213,6 +213,11 @@
       "c": 2
      },
      {
+      "q": "Each observed yawn was compared to a time matched control timepoint one day after the observation",
+      "n": "",
+      "c": 1
+     },
+     {
       "q": "30 seconds of a behavioural transition",
       "n": "Fish change constantly between active and rest.",
       "c": 0
@@ -584,6 +589,12 @@
        "b": 534,
        "n": "Each time phase is of different hours, used ANOVA for phase comparisons. Tells whether at least one phase compares from the others.",
        "c": 2
+      },
+      {
+       "a": 1493,
+       "b": 1590,
+       "n": "",
+       "c": 1
       },
       {
        "a": 1925,
