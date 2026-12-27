@@ -220,6 +220,12 @@
    "order": 1798403257049,
    "term": "ANOVA",
    "def": ""
+  },
+  "mmy6avf3d": {
+   "id": "mmy6avf3d",
+   "order": 1798403268649,
+   "term": "Spatstat",
+   "def": ""
   }
  },
  "site": {
