@@ -373,7 +373,7 @@
      },
      {
       "q": "occurring within 30 seconds of a neighbour yawning",
-      "n": "",
+      "n": "Did these yawns occur within this timeframe",
       "c": 3
      },
      {
@@ -1927,7 +1927,7 @@
       {
        "a": 965,
        "b": 1015,
-       "n": "",
+       "n": "Did these yawns occur within this timeframe",
        "c": 3
       },
       {
