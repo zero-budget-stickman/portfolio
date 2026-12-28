@@ -372,6 +372,11 @@
       "c": 0
      },
      {
+      "q": "occurring within 30 seconds of a neighbour yawning",
+      "n": "",
+      "c": 3
+     },
+     {
       "q": "(∼45 seconds faster on average during the day, Fig. 4d; P = 0.0036), and yawned while significantly closer in proximity to their neighbour during the day (∼1.17x closer, Fig. 4e; P = 1.26e-8)",
       "n": "No significant data showing dimorphism when it came to contagion however females would have a reduced delay on average whilst near neighbors.",
       "c": 0
@@ -1918,6 +1923,12 @@
         "dx": -289,
         "dy": 15
        }
+      },
+      {
+       "a": 965,
+       "b": 1015,
+       "n": "",
+       "c": 3
       },
       {
        "a": 1382,
