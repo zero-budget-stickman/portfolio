@@ -343,6 +343,11 @@
       "q": "R = 1.00, P = 0.0045",
       "n": "Strong but not significant because of the small sample size, therefore anything could happen by chance",
       "c": 3
+     },
+     {
+      "q": "significantly negatively correlated with y-position",
+      "n": "",
+      "c": 0
      }
     ]
    },
@@ -1833,6 +1838,12 @@
         "dx": -303,
         "dy": -172
        }
+      },
+      {
+       "a": 2907,
+       "b": 2958,
+       "n": "",
+       "c": 0
       }
      ],
      "imgs": [
