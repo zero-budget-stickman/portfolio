@@ -368,7 +368,7 @@
      },
      {
       "q": "refore hypothesized that these yawns could represent ‘social’ or contagious events.",
-      "n": "",
+      "n": "Doesn't prove sociality since the fish may just enjoy hanging out there.",
       "c": 0
      }
     ]
@@ -1906,8 +1906,13 @@
       {
        "a": 654,
        "b": 738,
-       "n": "",
-       "c": 0
+       "n": "Doesn't prove sociality since the fish may just enjoy hanging out there.",
+       "c": 0,
+       "pos": {
+        "side": "l",
+        "dx": -289,
+        "dy": 15
+       }
       }
      ],
      "imgs": [
