@@ -358,7 +358,7 @@
      },
      {
       "q": "nearest to the mesh divider of a neighbouring tank",
-      "n": "",
+      "n": "As these are social and catching",
       "c": 3
      }
     ]
@@ -1879,8 +1879,13 @@
       {
        "a": 586,
        "b": 636,
-       "n": "",
-       "c": 3
+       "n": "As these are social and catching",
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -281,
+        "dy": -207
+       }
       }
      ],
      "imgs": [
