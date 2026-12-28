@@ -338,6 +338,11 @@
       "q": "R > 0.85",
       "n": "Strong, only shows a trend though",
       "c": 3
+     },
+     {
+      "q": "R = 1.00, P = 0.0045",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -1816,6 +1821,12 @@
        "a": 2270,
        "b": 2278,
        "n": "Strong, only shows a trend though",
+       "c": 3
+      },
+      {
+       "a": 2691,
+       "b": 2711,
+       "n": "",
        "c": 3
       }
      ],
