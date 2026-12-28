@@ -333,6 +333,11 @@
       "q": "disaggregated",
       "n": "From already seen data from previous studies and pulled them apart.",
       "c": 1
+     },
+     {
+      "q": "R > 0.85",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -1806,6 +1811,12 @@
        "b": 1953,
        "n": "From already seen data from previous studies and pulled them apart.",
        "c": 1
+      },
+      {
+       "a": 2270,
+       "b": 2278,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": [
