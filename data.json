@@ -378,7 +378,7 @@
      },
      {
       "q": "P = 0.035",
-      "n": "",
+      "n": "Shows very little significance",
       "c": 1
      },
      {
@@ -1938,8 +1938,13 @@
       {
        "a": 1064,
        "b": 1073,
-       "n": "",
-       "c": 1
+       "n": "Shows very little significance",
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -267,
+        "dy": 111
+       }
       },
       {
        "a": 1382,
