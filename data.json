@@ -341,7 +341,7 @@
      },
      {
       "q": "R = 1.00, P = 0.0045",
-      "n": "",
+      "n": "Strong but not significant because of the small sample size, therefore anything could happen by chance",
       "c": 3
      }
     ]
@@ -1826,7 +1826,7 @@
       {
        "a": 2691,
        "b": 2711,
-       "n": "",
+       "n": "Strong but not significant because of the small sample size, therefore anything could happen by chance",
        "c": 3,
        "pos": {
         "side": "l",
