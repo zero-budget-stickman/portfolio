@@ -45,6 +45,7 @@ body[data-view="home"] .sitenav{margin-top:30px}
       <li><a href="#home">Start</a></li>
       <li><a href="#papers">Papers</a></li>
       <li><a href="#methods">Methods and techniques</a></li>
+      <li><a href="#questions">Research questions</a></li>
       <li><a href="#log">Reading log</a></li>
       <li><a href="#about">Background</a></li>
       <li class="edit-li"><button type="button" id="editbtn" data-act="toggle-edit" aria-pressed="false" hidden>Edit</button></li>
@@ -211,6 +212,21 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .field.next dt{color:var(--mark)}
 .scan{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule);font-size:13px;font-family:Archivo,sans-serif}
 .scan a{color:var(--deep)}
+.pinwrap{position:relative;display:inline-block;max-width:100%}
+.pinwrap img{display:block;max-width:100%}
+.pinwrap.canpin img{cursor:crosshair}
+.pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;border:2px solid #fff;font:700 11px/18px Archivo,sans-serif;text-align:center;pointer-events:none}
+.pins{list-style:none;margin:10px 0 0;padding:0}
+.pins li{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}
+.pins li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;font:700 11px/22px Archivo,sans-serif;text-align:center}
+.pins li>span{max-width:62ch}
+.pins textarea,.figmine textarea{width:100%}
+.figmine{margin:8px 0 22px}
+.figmine p{margin:8px 0 0}
+.figmine strong{font:600 12px Archivo,sans-serif;color:var(--soft);display:block}
+.qcard h3{font:500 20px/1.35 Newsreader,serif;margin:0 0 8px}
+.qpapers{display:block;max-height:220px;overflow:auto;border:1px solid var(--rule);padding:8px 10px;margin:4px 0 12px;font:13px Archivo,sans-serif}
+.qpapers label{display:flex;gap:8px;align-items:flex-start;margin:0 0 5px}
 .done{display:flex;width:max-content;align-items:center;gap:8px;margin:0 0 12px;font:600 13px Archivo,sans-serif;color:var(--soft)}
 .done input{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 .done.on{color:var(--deep)}
@@ -233,6 +249,12 @@ mark.c0,mark.c1,mark.c2,mark.c3{background:var(--hl)}
 .meth .gloss>*{margin-bottom:20px}
 @media(max-width:620px){.meth{grid-template-columns:1fr}}
 </style>
+<section class="view" id="questions">
+  <h2 class="vhead">Research questions</h2>
+  <p class="lede">Questions my reading has left me with, why I am asking each one, and how I would start to test it.</p>
+  <div id="qlist"></div>
+</section>
+
 <section class="view" id="methods">
   <h2 class="vhead">Methods and techniques</h2>
   <p class="lede">Techniques I have had to learn to read. Written plainly, because if I cannot explain one in a sentence I have not understood the paper.</p>
@@ -517,13 +539,14 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
 (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl = u => (typeof u === 'string' && u.indexOf('https://') === 0) ? u : '';
-  const VIEWS = ['home','papers','methods','log','about'];
+  const VIEWS = ['home','papers','methods','questions','log','about'];
   const $ = id => document.getElementById(id);
   const topicName = id => (TOPICS.find(t => t.id === id) || {}).name || '';
 
   PAPERS.forEach((p, i) => { if (!p.id) p.id = 'p' + (i + 1); if (p.order == null) p.order = i + 1; });
   METHODS.forEach((m, i) => { if (!m.id) m.id = 'm' + (i + 1); if (m.order == null) m.order = i + 1; });
 
+  let QUESTIONS = [];
   let db = null, owner = false, editing = false, wantEdit = false;
   let filter = '';
   let form = null;            // { kind:'paper'|'method', id:null|string, vals:{} }
@@ -553,6 +576,13 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const p = PAPERS.find(x => x.id === id);
     return (p && Array.isArray(p.secNames) && p.secNames.length) ? p.secNames : SECTIONS;
   }
+  const cleanImg = g => {
+    const o = { f:g.f, cap:g.cap || '' };
+    if (g.pins && g.pins.length) o.pins = g.pins.map(p => ({ x:Number(p.x) || 0, y:Number(p.y) || 0, n:p.n || '' }));
+    if (g.take) o.take = g.take;
+    if (g.ask) o.ask = g.ask;
+    return o;
+  };
   const filled = sec => !!(sec.text || sec.title || (sec.imgs || []).length);
   // a section that only holds parts opens on its first part
   function curSec(id){
@@ -574,11 +604,22 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   let viewSec = {};           // paper id -> section shown in the read-only copy
   function imgsHTML(id, sec){
     return (sec.imgs || []).map(function(g, i){
-      return '<figure class="fig"><img data-img="' + esc(g.f) + '" alt="' + esc(g.cap || 'Figure') + '"' + (IMG[g.f] ? ' src="' + IMG[g.f] + '"' : '') + '>' +
+      const at = ' data-id="' + id + '" data-i="' + i + '"';
+      const list = (g.pins || []).map((p, k) => '<li><b>' + (k + 1) + '</b><textarea class="pinnote" rows="2" placeholder="What do you see at ' + (k + 1) + '?" aria-label="Note for point ' + (k + 1) + '"' + at + ' data-k2="' + k + '">' + esc(p.n) + '</textarea><button type="button" data-act="del-pin"' + at + ' data-k2="' + k + '">Remove</button></li>').join('');
+      return '<figure class="fig"><span class="pinwrap canpin"' + at + '><img data-img="' + esc(g.f) + '" alt="' + esc(g.cap || 'Figure') + '"' + (IMG[g.f] ? ' src="' + IMG[g.f] + '"' : '') + '>' + pinDots(g) + '</span>' +
+        '<p class="mine-hint">Click a spot on the figure to pin a note to it.</p><ol class="pins">' + list + '</ol>' +
+        '<div class="figmine"><label>What this figure shows, in my words<textarea class="figtake" rows="2"' + at + '>' + esc(g.take || '') + '</textarea></label>' +
+        '<label>What I would question<textarea class="figask" rows="2"' + at + '>' + esc(g.ask || '') + '</textarea></label></div>' +
         '<input class="cap" aria-label="Caption" placeholder="Caption or your note on this figure" value="' + esc(g.cap || '') + '" data-id="' + id + '" data-i="' + i + '">' +
         '<button type="button" data-act="del-img" data-id="' + id + '" data-i="' + i + '">Remove image</button></figure>';
     }).join('');
   }
+  const pinDots = g => (g.pins || []).map((p, k) => '<span class="pin" style="left:' + (100 * p.x).toFixed(2) + '%;top:' + (100 * p.y).toFixed(2) + '%">' + (k + 1) + '</span>').join('');
+  function figWords(take, ask){
+    return (take ? '<p><strong>What this figure shows, in my words</strong>' + esc(take) + '</p>' : '') +
+      (ask ? '<p><strong>What I would question</strong>' + esc(ask) + '</p>' : '');
+  }
+  const pinList = notes => notes.length ? '<ol class="pins">' + notes.map((n, k) => '<li><b>' + (k + 1) + '</b><span>' + esc(n) + '</span></li>').join('') + '</ol>' : '';
   function fillImages(){
     document.querySelectorAll('img[data-img]:not([src])').forEach(function(el){
       const f = el.dataset.img;
@@ -644,7 +685,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const t = TEXTS[id] || { sections:{} };
     const sections = namesOf(id).filter(n => t.sections[n] && (t.sections[n].text || t.sections[n].title || (t.sections[n].imgs || []).length)).map(n => ({
       name:n, title:t.sections[n].title || '', text:t.sections[n].text, marks:t.sections[n].marks.map(cleanMark),
-      imgs:(t.sections[n].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
+      imgs:(t.sections[n].imgs || []).map(cleanImg) }));
     const now = [].concat(...sections.map(s => s.imgs.map(g => g.f)));
     const doc = SHARED[id] = { id:id, sections:sections };
     // pictures go up first, so the public page never points at one that is not there
@@ -665,8 +706,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const chip = (n, label, on) => '<button type="button" class="chip has" data-act="view-sec" data-id="' + id + '" data-sec="' + esc(n) + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
     const chips = names.map(parentOf).filter((n, i, a) => a.indexOf(n) === i).map(n => chip(n, n, n === parent)).join('');
     const parts = names.filter(n => n.indexOf(parent + PART) === 0).map(n => chip(n, shortName(n), n === name)).join('');
-    const figs = sec.imgs.map(g => '<figure class="fig"><img src="pubimg/' + encodeURIComponent(g.f) + '" alt="' + esc(g.cap || 'Figure') + '">' +
-      (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '') + '</figure>').join('');
+    const figs = sec.imgs.map(g => '<figure class="fig"><span class="pinwrap"><img src="pubimg/' + encodeURIComponent(g.f) + '" alt="' + esc(g.cap || 'Figure') + '">' + pinDots(g) + '</span>' +
+      (g.cap ? '<figcaption>' + esc(g.cap) + '</figcaption>' : '') + '<div class="figmine">' + pinList((g.pins || []).map(p => p.n)) + figWords(g.take, g.ask) + '</div></figure>').join('');
     const bubbles = sec.marks.map((m, i) => m.n && m.c !== 4 ? '<div class="bubble c' + (Number(m.c) || 0) + '" data-i="' + i + '"' + posAttr(m) + '><p>' + esc(m.n) + '</p></div>' : '').join('');
     const link = safeUrl(p.url);
     const credit = '<p class="credit">Paper text, figures and figure captions by ' + esc(p.authors || 'the authors') + (link ? ', <a href="' + esc(link) + '">original here</a>' : '') +
@@ -742,7 +783,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const list = (notes[s] || []).map(n => '<li class="c' + (Number(n.c) || 0) + '"><q>' + esc(n.q) + '</q>' + (n.n ? '<span>' + esc(n.n) + '</span>' : '') + '</li>').join('');
       return '<dl class="field"><dt>' + esc(s) + '</dt><dd>' + (sec[s] ? esc(sec[s]) : '') +
         (list ? '<ul class="anno">' + list + '</ul>' : '') + '</dd></dl>';
-    }).join('');
+    }).join('') + (p.figs || []).map(f => '<dl class="field"><dt>Figure ' + Number(f.num) + '</dt><dd class="figmine">' + pinList(f.pins || []) + figWords(f.take, f.ask) + '</dd></dl>').join('');
   }
 
   function paperHTML(p){
@@ -969,6 +1010,27 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     });
   }
 
+  /* ---------- research questions ---------- */
+  function questionForm(v){
+    const picked = v.papers || [];
+    return '<form class="paper edit" data-form="question">' + area('q-q', 'The question', v.q, 2) + area('q-why', 'Why I am asking it', v.why, 4) + area('q-test', 'How I would test it', v.test, 4) +
+      '<span>Papers that led to it</span><span class="qpapers">' + PAPERS.map(p => '<label><input type="checkbox" class="qpick" value="' + esc(p.id) + '"' + (picked.indexOf(p.id) >= 0 ? ' checked' : '') + '> ' + esc(p.title) + '</label>').join('') + '</span>' +
+      '<div class="formrow"><button type="submit">Save</button><button type="button" data-act="cancel">Cancel</button></div></form>';
+  }
+  function renderQuestions(){
+    const mine = form && form.kind === 'question';
+    const adder = editing ? (mine && !form.id ? questionForm(form.vals) : '<p><button type="button" class="add" data-act="add-q">Add a question</button></p>') : '';
+    $('qlist').innerHTML = adder + (QUESTIONS.length ? QUESTIONS.map(function(q){
+      if (mine && form.id === q.id) return questionForm(form.vals);
+      const tools = editing ? '<div class="tools"><button type="button" data-act="edit-q" data-id="' + esc(q.id) + '">Edit</button><button type="button" data-act="del-q" data-id="' + esc(q.id) + '">' + (confirmDel === q.id ? 'Delete for good?' : 'Delete') + '</button></div>' : '';
+      const from = (q.papers || []).map(i => PAPERS.find(p => p.id === i)).filter(Boolean).map(p => esc(p.title)).join('; ');
+      return '<article class="paper qcard">' + tools + '<h3>' + esc(q.q) + '</h3>' +
+        (q.why ? '<dl class="field"><dt>Why I am asking it</dt><dd>' + esc(q.why) + '</dd></dl>' : '') +
+        (q.test ? '<dl class="field next"><dt>How I would test it</dt><dd>' + esc(q.test) + '</dd></dl>' : '') +
+        (from ? '<dl class="field"><dt>Papers that led to it</dt><dd>' + from + '</dd></dl>' : '') + '</article>';
+    }).join('') : (editing ? '' : '<p class="todo">No questions written yet.</p>'));
+  }
+
   /* ---------- start page, log, tallies ---------- */
   function renderRest(){
     $('home-topics').innerHTML = shownTopics().map(function(t){
@@ -985,7 +1047,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     $('n-queued').textContent = PAPERS.length - dated.length;
     $('n-methods').textContent = METHODS.length;
   }
-  function renderAll(){ renderPapers(); renderMethods(); renderRest(); }
+  function renderAll(){ renderPapers(); renderMethods(); renderQuestions(); renderRest(); }
 
   /* ---------- plain text that can be typed over in edit mode ---------- */
   function applyText(){
@@ -1030,7 +1092,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     const t = TEXTS[id] || { sections:{} };
     const sections = namesOf(id).filter(s => t.sections[s] && (t.sections[s].text || t.sections[s].title || (t.sections[s].imgs || []).length)).map(s => ({
       name: s, title: t.sections[s].title || '', text: t.sections[s].text, marks: t.sections[s].marks.map(cleanMark),
-      imgs: (t.sections[s].imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })) }));
+      imgs: (t.sections[s].imgs || []).map(cleanImg) }));
     // what visitors see: each highlighted passage with its note, never the whole text
     const p = PAPERS.find(x => x.id === id);
     if (p) {
@@ -1044,15 +1106,32 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         });
       });
       p.notes = notes;
+      const figs = [];
+      let num = 0;
+      sections.forEach(sc => sc.imgs.forEach(function(g){
+        num++;
+        const pins = (g.pins || []).map(x => x.n).filter(Boolean);
+        if (pins.length || g.take || g.ask) figs.push({ num:num, pins:pins, take:g.take || '', ask:g.ask || '' });
+      }));
+      p.figs = figs;
       const row = Object.assign({}, p);
       write(() => db.doc('papers/' + id).set(row));
     }
     write(() => db.doc('texts/' + id).set({ id:id, sections:sections }));
     syncShared(id);
   }
+  const figAt = el => (secOf(el.dataset.id, curSec(el.dataset.id)).imgs || [])[Number(el.dataset.i)];
+  function setFig(el){
+    const g = figAt(el); if (!g) return;
+    if (el.classList.contains('figtake')) g.take = el.value;
+    else if (el.classList.contains('figask')) g.ask = el.value;
+    else if (g.pins && g.pins[Number(el.dataset.k2)]) g.pins[Number(el.dataset.k2)].n = el.value;
+  }
   // keep a note as it is typed, so redrawing the page never blanks it
   document.addEventListener('input', function(e){
-    const el = e.target; if (!db || !owner || !el.classList || !el.classList.contains('note')) return;
+    const el = e.target; if (!db || !owner || !el.classList) return;
+    if (el.classList.contains('pinnote') || el.classList.contains('figtake') || el.classList.contains('figask')) { setFig(el); return; }
+    if (!el.classList.contains('note')) return;
     const m = secOf(el.dataset.id, curSec(el.dataset.id)).marks[Number(el.dataset.i)];
     if (m) m.n = el.value;
   });
@@ -1073,6 +1152,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     } else if (el.classList.contains('cap')) {
       const sec = secOf(el.dataset.id, curSec(el.dataset.id)); const g = (sec.imgs || [])[Number(el.dataset.i)]; if (!g) return;
       g.cap = el.value.trim(); saveText(el.dataset.id);
+    } else if (el.classList.contains('pinnote') || el.classList.contains('figtake') || el.classList.contains('figask')) {
+      setFig(el); saveText(el.dataset.id);
     } else if (el.classList.contains('note')) {
       const sec = secOf(el.dataset.id, curSec(el.dataset.id));
       const m = sec.marks[Number(el.dataset.i)]; if (!m) return;
@@ -1101,10 +1182,29 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       if (n) n.focus();
       return;
     }
+    const wrap = e.target.closest && e.target.closest('.pinwrap.canpin');
+    if (wrap && owner && editing) {
+      const g = figAt(wrap), img = wrap.querySelector('img'), r = img.getBoundingClientRect();
+      if (!g || !img.src || !r.width || !r.height) return;
+      g.pins = (g.pins || []).concat({ x:(e.clientX - r.left) / r.width, y:(e.clientY - r.top) / r.height, n:'' });
+      const id = wrap.dataset.id, i = wrap.dataset.i, k = g.pins.length - 1;
+      saveText(id); renderPapers();
+      const box = document.querySelector('.pinnote[data-id="' + id + '"][data-i="' + i + '"][data-k2="' + k + '"]');
+      if (box) box.focus();
+      return;
+    }
     const b = e.target.closest && e.target.closest('button[data-act]');
     if (!b) return;
     const act = b.dataset.act, id = b.dataset.id;
-    if (act !== 'del-paper' && act !== 'del-method' && act !== 'del-sec') confirmDel = null;
+    if (act !== 'del-paper' && act !== 'del-method' && act !== 'del-sec' && act !== 'del-q') confirmDel = null;
+    if (act === 'del-pin') { const g = figAt(b); if (g && g.pins) { g.pins.splice(Number(b.dataset.k2), 1); saveText(id); renderPapers(); } return; }
+    if (act === 'add-q') { form = { kind:'question', id:null, vals:{} }; renderQuestions(); $('q-q').focus(); return; }
+    if (act === 'edit-q') { const q = QUESTIONS.find(x => x.id === id); if (!q) return; form = { kind:'question', id:id, vals:Object.assign({}, q) }; renderQuestions(); return; }
+    if (act === 'del-q') {
+      if (confirmDel !== id) { confirmDel = id; renderQuestions(); return; }
+      confirmDel = null; QUESTIONS = QUESTIONS.filter(x => x.id !== id);
+      write(() => db.doc('questions/' + id).delete()); renderQuestions(); return;
+    }
 
     if (act === 'open-view') { opened[id] = !opened[id]; renderPapers(); return; }
     if (act === 'view-sec') { viewSec[id] = b.dataset.sec; renderPapers(); return; }
@@ -1229,6 +1329,16 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
     if (!f) return;
     e.preventDefault();
     if (!db) return;
+    if (f.dataset.form === 'question') {
+      const q = $('q-q').value.trim();
+      if (!q) { say('Type the question first.'); return; }
+      const id = form.id || ('q' + Date.now().toString(36));
+      const old = QUESTIONS.find(x => x.id === id);
+      const row = { id:id, order: old ? old.order : Date.now(), q:q, why:$('q-why').value.trim(), test:$('q-test').value.trim(),
+        papers:[...f.querySelectorAll('.qpick:checked')].map(x => x.value) };
+      if (old) QUESTIONS[QUESTIONS.indexOf(old)] = row; else QUESTIONS.push(row);
+      form = null; write(() => db.doc('questions/' + id).set(row)); renderAll(); return;
+    }
     if (f.dataset.form === 'paper') {
       const v = readPaperForm();
       if (!v.title) { say('A paper needs a title.'); return; }
@@ -1248,6 +1358,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       if (old && old.notes) row.notes = old.notes;
       if (old && old.share) row.share = true;
       if (old && old.done) row.done = true;
+      if (old && old.figs) row.figs = old.figs;
       if (old && old.licence) row.licence = old.licence;
       if (old) PAPERS[PAPERS.indexOf(old)] = row; else PAPERS.push(row);
       write(() => Promise.all([db.doc('papers/' + id).set(row), newTopics && db.doc('site/topics').set({ list:newTopics })]));
@@ -1269,7 +1380,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
   $('home-topics').addEventListener('click', e => { const a = e.target.closest('a[data-topic]'); if (a) { filter = a.dataset.topic; renderPapers(); } });
 
   /* ---------- one page at a time, chosen by the address bar ---------- */
-  const titles = { home:'Bruce Levent', papers:'Papers', methods:'Methods and techniques', log:'Reading log', about:'Background' };
+  const titles = { home:'Bruce Levent', papers:'Papers', methods:'Methods and techniques', questions:'Research questions', log:'Reading log', about:'Background' };
   function show(){
     const want = location.hash.replace('#', '');
     const view = VIEWS.includes(want) ? want : 'home';
@@ -1292,6 +1403,8 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
       const got = await Promise.all([d.collection('papers').get(), d.collection('methods').get(), d.doc('site/text').get()]);
       const pubs = await d.collection('shared').get();
       SHARED = {}; pubs.docs.forEach(x => { const v = x.data(); if (v && v.id) SHARED[v.id] = v; });
+      const qs = await d.collection('questions').get();
+      QUESTIONS = qs.docs.map(x => Object.assign({}, x.data())).filter(x => x.id).sort((a, b) => (a.order || 0) - (b.order || 0));
       const mine = await d.doc('site/topics').get();
       if (mine.exists) (mine.data().list || []).forEach(n => addTopic(n, 'My topics'));
       const st = got[2];
@@ -1308,7 +1421,7 @@ Object.keys(MORE_TOPICS).forEach(g => MORE_TOPICS[g].forEach(n => addTopic(n, g)
         const t = x.data(); if (!t || !t.id) return;
         const sections = {};
         (t.sections || []).forEach(function(s){
-          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(cleanMark), imgs: (s.imgs || []).map(g => ({ f:g.f, cap:g.cap || '' })), title: s.title || '' };
+          if (s && s.name) sections[s.name] = { text: s.text || '', marks: (s.marks || []).map(cleanMark), imgs: (s.imgs || []).map(cleanImg), title: s.title || '' };
         });
         TEXTS[t.id] = { sections: sections };
       });
