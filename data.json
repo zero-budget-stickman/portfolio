@@ -413,6 +413,11 @@
       "q": "yawns stimulate arousal",
       "n": "Seen during state changes",
       "c": 2
+     },
+     {
+      "q": "We find that yawns at night serve functions related to the sleep-wake cycle, while daytime yawns are socially-driven",
+      "n": "",
+      "c": 1
      }
     ]
    },
@@ -2038,6 +2043,12 @@
        "b": 741,
        "n": "Seen during state changes",
        "c": 2
+      },
+      {
+       "a": 863,
+       "b": 979,
+       "n": "",
+       "c": 1
       }
      ],
      "imgs": []
