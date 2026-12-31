@@ -393,6 +393,11 @@
       "q": "sleep-wake cycle and social cohesion through its contagious effects, and sexually dimorphic differences in yawn frequency and functions have been documented in several species",
       "n": "Functions/Outcome of yawning through a plethora of species",
       "c": 1
+     },
+     {
+      "q": "state change hypothesis",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -1979,6 +1984,12 @@
        "b": 309,
        "n": "Functions/Outcome of yawning through a plethora of species",
        "c": 1
+      },
+      {
+       "a": 431,
+       "b": 454,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": []
