@@ -2005,7 +2005,12 @@
        "a": 460,
        "b": 478,
        "n": "Yawning plays a part in social hierarchies and social cohesions and communication",
-       "c": 3
+       "c": 3,
+       "pos": {
+        "side": "l",
+        "dx": -254,
+        "dy": -42
+       }
       }
      ],
      "imgs": []
