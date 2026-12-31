@@ -396,7 +396,7 @@
      },
      {
       "q": "state change hypothesis",
-      "n": "Yawning occurs between changes in rest to activity states and vise versa",
+      "n": "Yawning occurs between changes in rest to activity states and vise versa. Arousal can also be seen during state changes caused by yawning",
       "c": 3
      },
      {
@@ -1998,12 +1998,12 @@
       {
        "a": 431,
        "b": 454,
-       "n": "Yawning occurs between changes in rest to activity states and vise versa",
+       "n": "Yawning occurs between changes in rest to activity states and vise versa. Arousal can also be seen during state changes caused by yawning",
        "c": 3,
        "pos": {
         "side": "l",
-        "dx": -231,
-        "dy": -208
+        "dx": -264,
+        "dy": -214
        }
       },
       {
