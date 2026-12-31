@@ -408,6 +408,11 @@
       "q": "sexual dimorphism hypothesis",
       "n": "Differences in yawning frequency and between state changes in different sexes",
       "c": 3
+     },
+     {
+      "q": "yawns stimulate arousal",
+      "n": "",
+      "c": 2
      }
     ]
    },
@@ -2027,6 +2032,12 @@
         "dx": 65,
         "dy": -225
        }
+      },
+      {
+       "a": 718,
+       "b": 741,
+       "n": "",
+       "c": 2
       }
      ],
      "imgs": []
