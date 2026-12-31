@@ -406,7 +406,7 @@
      },
      {
       "q": "sexual dimorphism hypothesis",
-      "n": "Differences in yawning frequency and between state changes in different sexes",
+      "n": "Differences in yawning frequency and between state changes in different sexes. Greater frequency of yawning in males at night compared to females hypothesized for evolutionary predatory protection.",
       "c": 3
      },
      {
@@ -2025,12 +2025,12 @@
       {
        "a": 486,
        "b": 514,
-       "n": "Differences in yawning frequency and between state changes in different sexes",
+       "n": "Differences in yawning frequency and between state changes in different sexes. Greater frequency of yawning in males at night compared to females hypothesized for evolutionary predatory protection.",
        "c": 3,
        "pos": {
         "side": "r",
-        "dx": 65,
-        "dy": -225
+        "dx": 84,
+        "dy": -280
        }
       },
       {
