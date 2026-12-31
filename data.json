@@ -403,6 +403,11 @@
       "q": "social hypothesis",
       "n": "Yawning plays a part in social hierarchies and social cohesions and communication",
       "c": 3
+     },
+     {
+      "q": "sexual dimorphism hypothesis",
+      "n": "",
+      "c": 3
      }
     ]
    },
@@ -2011,6 +2016,12 @@
         "dx": -254,
         "dy": -42
        }
+      },
+      {
+       "a": 486,
+       "b": 514,
+       "n": "",
+       "c": 3
       }
      ],
      "imgs": []
