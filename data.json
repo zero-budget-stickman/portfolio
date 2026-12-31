@@ -2048,7 +2048,12 @@
        "a": 863,
        "b": 979,
        "n": "Yawning output is content dependent.",
-       "c": 1
+       "c": 1,
+       "pos": {
+        "side": "l",
+        "dx": -255,
+        "dy": -24
+       }
       }
      ],
      "imgs": []
